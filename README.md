@@ -7,6 +7,7 @@ A collection of practical documentation, command-line examples, and workflows fo
 ### Compression and archive formats
 
 - [Mozilla LZ4 (MozLZ4)](docs/mozlz4/README.md) — MozLZ4 format overview, compression/decompression, TAR workflows, and platform-specific command examples.
+- [Obscure compression formats](docs/compression-formats/README.md) — an index of less-common compression formats, their algorithms, and associated tools.
 
 ### Encryption
 
@@ -24,6 +25,16 @@ A collection of practical documentation, command-line examples, and workflows fo
 ├── docs/
 │   ├── age/
 │   │   └── README.md
+│   ├── compression-formats/
+│   │   ├── README.md
+│   │   ├── aplib/
+│   │   ├── fastlz/
+│   │   ├── iwa/
+│   │   ├── lz11/
+│   │   ├── mio0/
+│   │   ├── prs/
+│   │   ├── snappy/
+│   │   └── yaz0/
 │   ├── integrations/
 │   │   └── age-mozlz4/
 │   │       └── README.md
@@ -41,7 +52,7 @@ A collection of practical documentation, command-line examples, and workflows fo
 
 ## Scope
 
-This repository is intended as a growing reference. More guides for other ciphers and archive formats can be added as they are documented.
+This repository is intended as a growing reference for compression formats, encryption tools, and archive workflows.
 
 ## Contributions
 
