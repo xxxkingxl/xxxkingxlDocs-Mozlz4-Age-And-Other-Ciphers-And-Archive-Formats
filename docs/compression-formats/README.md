@@ -15,7 +15,7 @@ A growing reference for general-purpose, application-specific, and platform-spec
 | `.lz11` | Nintendo extended LZ77 | [AuroraLib.Compression](https://github.com/Venomalia/AuroraLib.Compression) | [LZ11](lz11/README.md) |
 | `.sz` | Google Snappy compression | [snzip](https://github.com/kubo/snzip) | [Snappy / .sz](snappy/README.md) |
 | `.iwa` | Apple iWork Snappy framing | [snzip](https://github.com/kubo/snzip) | [IWA](iwa/README.md) |
-| `.fastlz` | FastLZ, byte-aligned LZ77 | [FastLZ](https://github.com/aboood40091/FastLZ) | [FastLZ](fastlz/README.md) |
+| `.fastlz` | FastLZ, byte-aligned LZ77 | [FastLZ](https://github.com/ariya/FastLZ) | [FastLZ](fastlz/README.md) |
 
 ## General characteristics
 
