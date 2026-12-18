@@ -2,17 +2,10 @@
 
 LZ11 is Nintendo's extended LZ77-family compression format, used in various Nintendo DS and Wii games. It extends the older LZ10 format with variable-length back-reference tokens, allowing much longer matches. It is a single compressed stream, not an archive.
 
-## Contents
-
-- [Format structure](#format-structure)
-- [Identification](#identification)
-- [Tools](#tools)
-- [Build and usage](#build-and-usage)
-- [TAR workflow](#tar-workflow)
-- [Compatibility](#compatibility)
-- [Notes and limitations](#notes-and-limitations)
-
 ## Format structure
+
+<details>
+<summary>Show Format structure</summary>
 
 LZ11 starts with a 4-byte header. There is no magic string, compressed-size field, checksum, or end marker.
 
@@ -40,7 +33,14 @@ Copies may overlap the destination, as usual for LZ77; copy byte-by-byte when th
 
 The standard header cannot represent decompressed data larger than `0xFFFFFF` bytes (16 MiB − 1). Some later LZ11 streams exceed that limit; use an implementation that explicitly supports those files rather than assuming the ordinary 4-byte header interpretation is sufficient.
 
-## Identification
+</details>
+
+## Identification & tools
+
+<details>
+<summary>Show Identification & tools</summary>
+
+### Identification
 
 Identification is weak: the first byte must be `0x11` and the next three bytes form a plausible little-endian decompressed size, but there is no distinctive magic, and random data can start with `0x11`. Robust identification means bounded trial decompression:
 
@@ -51,15 +51,18 @@ Identification is weak: the first byte must be `0x11` and the next three bytes f
 
 The `.lz11` extension (and the generic `.lz` some tools use) is a hint, not proof.
 
-## Tools
+### Tools
 
 - [AuroraLib.Compression](https://github.com/Venomalia/AuroraLib.Compression) — managed C# library with an `auracomp` command-line tool; LZ11 is in the Nintendo package. Supports format auto-detection, identification, and scanning larger files for compressed streams.
 - [nlzss11](https://pypi.org/project/nlzss11/) — Python library for LZ11 compression/decompression, including files larger than `0xFFFFFF`. Library only, no CLI.
 - [magical/nlzss](https://github.com/magical/nlzss) — Python 3 implementation of LZ10/LZ11 compression and decompression. Its own README calls the compression CLI "spotty", so verify commands against the checked-out revision before scripting them.
 
-## Build and usage
+</details>
 
-### Install dependencies by distribution
+## Install (as package)
+
+<details>
+<summary>Show Install (as package)</summary>
 
 These cover both routes below: the .NET runtime for the `auracomp` release download (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`), and Python for the nlzss11 library. Strip the half for the route you are not using. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
@@ -89,9 +92,31 @@ sudo apt update && sudo apt install dotnet-runtime-10.0 python3 python3-venv pyt
 
 Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
 
+</details>
+
+## Build
+
+<details>
+<summary>Show Build</summary>
+
 ### AuroraLib.Compression (`auracomp`)
 
 Download a cross-platform `auracomp` build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
+
+### nlzss11 (Python library)
+
+```bash
+pip3 install nlzss11
+```
+
+</details>
+
+## Usage
+
+<details>
+<summary>Show Usage</summary>
+
+### AuroraLib.Compression (`auracomp`)
 
 ```bash
 # Decompress (format auto-detection)
@@ -111,10 +136,6 @@ Current `auracomp` also exposes `-wram` (VRAM-vs-WRAM distance handling for LZ10
 
 ### nlzss11 (Python library)
 
-```bash
-pip3 install nlzss11
-```
-
 ```python
 import nlzss11
 
@@ -128,7 +149,12 @@ packed = nlzss11.compress(raw, level=7)  # levels 6-9
 
 `nlzss11.decompress_unsafe()` assumes well-formed input; do not use it on untrusted data.
 
+</details>
+
 ## TAR workflow
+
+<details>
+<summary>Show TAR workflow</summary>
 
 LZ11 compresses a single stream and stores no filenames, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
 
@@ -144,15 +170,24 @@ tar xf ./archive.tar
 
 Keep the standard header limit in mind: the uncompressed `.tar` must fit the 24-bit decompressed-size field (under 16 MiB) unless your encoder and decoder both support the extended-size variant. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting intermediates.
 
-## Compatibility
+</details>
+
+## Notes & info
+
+<details>
+<summary>Show Notes & info</summary>
+
+### Compatibility
 
 - **LZ10:** same 4-byte header shape and 4096-byte window, but type byte `0x10`, fixed 2-byte back-references, and maximum match length 18. LZ10 and LZ11 streams are not interchangeable, and an LZ10 decoder must not be assumed to decode LZ11 just because a particular stream uses short matches.
 - **Yaz0/Yay0/MIO0:** header, flag polarity/layout, stream separation, endianness, and match encoding all differ. Not interchangeable. See [Yaz0 / SZS](../yaz0/README.md) and [MIO0](../mio0/README.md).
 - **Encoder output is not canonical:** different encoders produce different valid streams for the same input. Only compare compressed bytes when a tool explicitly claims byte-exact encoding for a specific target.
 
-## Notes and limitations
+### Notes and limitations
 
 - **Weak identification:** one type byte plus a size. Always validate by decompression before trusting a candidate block.
 - **No integrity check:** no checksum and no compressed length. Verify the output size matches the header and `cmp` round trips before deleting intermediates.
 - **Limits:** maximum copy distance 4096 bytes; standard decompressed-size limit `0xFFFFFF` bytes.
 - **Padding and extended-size handling** are implementation/container concerns; preserve them when recompressing for a specific game.
+
+</details>
