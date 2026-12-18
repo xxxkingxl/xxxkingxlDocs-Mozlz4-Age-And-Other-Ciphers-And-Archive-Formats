@@ -1,6 +1,6 @@
 # age File Encryption Guide
 
-A practical guide to encrypting files and TAR archives with [`age`](https://age-encryption.org/), including an optional streaming workflow using `mozlz4`.
+A practical guide to encrypting and decrypting files with [`age`](https://age-encryption.org/).
 
 ## Contents
 
@@ -8,21 +8,13 @@ A practical guide to encrypting files and TAR archives with [`age`](https://age-
 - [Create an age key pair](#create-an-age-key-pair)
 - [Encrypt and decrypt a file](#encrypt-and-decrypt-a-file)
 - [Use passphrase encryption](#use-passphrase-encryption)
-- [Stream a TAR archive through mozlz4 and age](#stream-a-tar-archive-through-mozlz4-and-age)
 - [Security and usage notes](#security-and-usage-notes)
 - [Quick CLI reference](#quick-cli-reference)
+- [Related integration guide](#related-integration-guide)
 
 ## Requirements
 
 Install `age` and make sure the `age` and `age-keygen` commands are available in your shell.
-
-The streaming examples additionally require:
-
-- `tar`
-- `mozlz4`, with support for reading from standard input and writing to standard output using the options shown below
-- Bash, for the `pipefail` setting
-
-> **Note:** The `mozlz4` commands below assume your particular build supports `-` for standard input/output. Test the arguments with a small sample before relying on the complete pipeline.
 
 ## Create an age key pair
 
@@ -48,13 +40,13 @@ Anyone with the public key can encrypt data for its owner. Only someone with the
 ### Encrypt with a public-key file
 
 ```bash
-age -R ./.agepubkey -o ./archive.tar.mozlz4.age ./archive.tar.mozlz4
+age -R ./.agepubkey -o ./file.ext.age ./file.ext
 ```
 
 ### Decrypt with the matching private key
 
 ```bash
-age -d -i ./.ageprivkey -o ./archive.tar.mozlz4 ./archive.tar.mozlz4.age
+age -d -i ./.ageprivkey -o ./file.ext ./file.ext.age
 ```
 
 ## Use passphrase encryption
@@ -64,66 +56,24 @@ age -d -i ./.ageprivkey -o ./archive.tar.mozlz4 ./archive.tar.mozlz4.age
 ### Encrypt
 
 ```bash
-age -p -o ./archive.tar.mozlz4.age ./archive.tar.mozlz4
+age -p -o ./file.ext.age ./file.ext
 ```
 
 ### Decrypt
 
 ```bash
-age -d -o ./archive.tar.mozlz4 ./archive.tar.mozlz4.age
+age -d -o ./file.ext ./file.ext.age
 ```
 
 The decryption command prompts for the passphrase when the encrypted file uses passphrase encryption.
 
-## Stream a TAR archive through mozlz4 and age
-
-This workflow packages files with TAR, compresses the TAR stream with `mozlz4`, and then encrypts the compressed stream with `age`.
-
-The order matters:
-
-1. `tar` packages the selected files and directories.
-2. `mozlz4` compresses the TAR stream.
-3. `age` encrypts the compressed data.
-
-### Enable pipeline error reporting
-
-In Bash, run this once in the shell session before using the pipelines:
-
-```bash
-set -o pipefail
-```
-
-This makes a pipeline return a failure status if one of its commands fails, rather than reporting only the status of the final command.
-
-### Create an encrypted archive
-
-```bash
-tar -cf - ./dir/ ./file.ext | mozlz4 -z - - | age -R ./.agepubkey -o ./archive.tar.mozlz4.age
-```
-
-### Decrypt and extract into the current directory
-
-```bash
-age -d -i ./.ageprivkey ./archive.tar.mozlz4.age | mozlz4 -x - - | tar -xf -
-```
-
-### Extract into a specific directory
-
-```bash
-age -d -i ./.ageprivkey ./archive.tar.mozlz4.age | mozlz4 -x - - | tar -xf - -C ./path/
-```
-
-`-C DIRECTORY` is a TAR option that selects the extraction directory; it is not an `age` option. Create the destination directory first if it does not already exist.
-
 ## Security and usage notes
 
-- **Protect your private key.** Anyone who obtains it may be able to decrypt archives encrypted for that key. Keep it secret and maintain a secure backup.
+- **Protect your private key.** Anyone who obtains it may be able to decrypt files encrypted for that key. Keep it secret and maintain a secure backup.
 - **Do not lose your private key or passphrase.** Data encrypted only for that key or passphrase cannot be recovered without it.
-- **Keep secrets out of command arguments.** `age` does not provide a normal inline-password command-line option. Interactive passphrase entry avoids placing the passphrase in shell history or ordinary process listings.
-- **Compress before encrypting.** Compression should happen before encryption because encrypted data generally does not compress effectively.
-- **Understand the tools' roles.** `tar` packages files, `mozlz4` compresses/decompresses the TAR stream, and `age` encrypts/decrypts the data.
-- **File extensions are conventions.** `.age` is the conventional `age` suffix. `.tar.mozlz4.age` is a descriptive filename choice for this particular archive format; the suffix itself does not determine the file contents.
-- **Test the streaming workflow first.** Confirm that your `mozlz4` build accepts the shown standard-input/standard-output arguments using a small test archive.
+- **Keep secrets out of command arguments.** Use interactive passphrase entry rather than putting secrets in shell history or ordinary process listings.
+- **File extensions are conventions.** `.age` is the conventional suffix; the suffix itself does not determine or validate the file contents.
+- **Use a separate integration guide for pipelines.** For TAR + MozLZ4 compression followed by age encryption, see the [TAR + MozLZ4 + age integration guide](../integrations/age-mozlz4/README.md).
 
 ## Quick CLI reference
 
@@ -156,8 +106,8 @@ age-keygen [flags]
 Examples:
 
 ```bash
-age -R ./.agepubkey -o ./archive.tar.mozlz4.age ./archive.tar.mozlz4
-age -p -o ./archive.tar.mozlz4.age ./archive.tar.mozlz4
+age -R ./.agepubkey -o ./file.ext.age ./file.ext
+age -p -o ./file.ext.age ./file.ext
 ```
 
 ### Decryption
@@ -171,8 +121,12 @@ age -p -o ./archive.tar.mozlz4.age ./archive.tar.mozlz4
 Examples:
 
 ```bash
-age -d -i ./.ageprivkey -o ./archive.tar.mozlz4 ./archive.tar.mozlz4.age
-age -d -o ./archive.tar.mozlz4 ./archive.tar.mozlz4.age
+age -d -i ./.ageprivkey -o ./file.ext ./file.ext.age
+age -d -o ./file.ext ./file.ext.age
 ```
 
 The second example prompts for the passphrase when the input is passphrase-encrypted.
+
+## Related integration guide
+
+- [TAR + MozLZ4 + age](../integrations/age-mozlz4/README.md) — stream a TAR archive through MozLZ4 compression and age encryption.
