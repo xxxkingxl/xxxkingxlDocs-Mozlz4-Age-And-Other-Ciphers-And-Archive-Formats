@@ -4,7 +4,11 @@ A collection of practical documentation, command-line examples, and workflows fo
 
 ## Documentation
 
-### Encryption and archive workflows
+### Compression and archive formats
+
+- [Mozilla LZ4 (MozLZ4)](docs/mozlz4/README.md) — MozLZ4 format overview, compression/decompression, TAR workflows, and platform-specific command examples.
+
+### Encryption
 
 - [age file encryption](docs/age/README.md) — key generation, public-key and passphrase encryption, decryption, and TAR + MozLZ4 + age streaming examples.
 
@@ -14,7 +18,9 @@ A collection of practical documentation, command-line examples, and workflows fo
 .
 ├── README.md
 ├── docs/
-│   └── age/
+│   ├── age/
+│   │   └── README.md
+│   └── mozlz4/
 │       └── README.md
 └── assets/
     ├── img/            # images and diagrams
@@ -28,7 +34,7 @@ A collection of practical documentation, command-line examples, and workflows fo
 
 ## Scope
 
-This repository is intended as a growing reference. More guides for MozLZ4, other ciphers, and archive formats can be added as they are documented.
+This repository is intended as a growing reference. More guides for other ciphers and archive formats can be added as they are documented.
 
 ## Contributions
 
