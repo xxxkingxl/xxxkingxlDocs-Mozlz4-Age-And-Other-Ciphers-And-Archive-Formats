@@ -4,14 +4,15 @@ A collection of practical documentation, command-line examples, and workflows fo
 
 ## Documentation
 
-### Compression and archive formats
+### Compression
 
-- [Mozilla LZ4 (MozLZ4)](docs/mozlz4/README.md) — MozLZ4 format overview, compression/decompression, TAR workflows, and platform-specific command examples.
-- [Obscure compression formats](docs/compression-formats/README.md) — an index of less-common compression formats, their algorithms, and associated tools.
+- [Compression formats](docs/compression-formats/README.md) — an index of general-purpose, application-specific, and platform-specific compression formats, their algorithms, and associated tools.
+- [Mozilla LZ4 (MozLZ4)](docs/compression-formats/mozlz4/README.md) — MozLZ4 format overview, compression/decompression, TAR workflows, and platform-specific command examples.
 
-### Encryption
+### Encryption / Ciphers
 
-- [age file encryption](docs/age/README.md) — key generation, public-key and passphrase encryption, decryption, and CLI reference.
+- [Encryption and ciphers](docs/encryption/README.md) — index of encryption tools and cryptographic formats.
+- [age file encryption](docs/encryption/age/README.md) — key generation, public-key and passphrase encryption, decryption, and CLI reference.
 
 ### Integrations
 
@@ -23,8 +24,6 @@ A collection of practical documentation, command-line examples, and workflows fo
 .
 ├── README.md
 ├── docs/
-│   ├── age/
-│   │   └── README.md
 │   ├── compression-formats/
 │   │   ├── README.md
 │   │   ├── aplib/
@@ -32,14 +31,16 @@ A collection of practical documentation, command-line examples, and workflows fo
 │   │   ├── iwa/
 │   │   ├── lz11/
 │   │   ├── mio0/
+│   │   ├── mozlz4/
 │   │   ├── prs/
 │   │   ├── snappy/
 │   │   └── yaz0/
-│   ├── integrations/
-│   │   └── age-mozlz4/
-│   │       └── README.md
-│   └── mozlz4/
-│       └── README.md
+│   ├── encryption/
+│   │   ├── README.md
+│   │   └── age/
+│   └── integrations/
+│       └── age-mozlz4/
+│           └── README.md
 └── assets/
     ├── img/            # images and diagrams
     └── aux/            # auxiliary assets and supporting files
