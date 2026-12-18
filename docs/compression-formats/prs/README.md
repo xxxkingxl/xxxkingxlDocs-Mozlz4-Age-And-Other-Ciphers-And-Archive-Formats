@@ -9,6 +9,7 @@ PRS is Sega's LZ77-style compression format, used in games from the Saturn and D
 - [Identification](#identification)
 - [Tools](#tools)
 - [Build and usage](#build-and-usage)
+- [TAR workflow](#tar-workflow)
 - [Compatibility](#compatibility)
 - [Notes and limitations](#notes-and-limitations)
 
@@ -87,6 +88,22 @@ auracomp -mime -in "./input.prs"
 ```
 
 Because PRS has no magic, auto-detection is necessarily heuristic; prefer specifying the format/variant explicitly when the tool allows it and the source game is known.
+
+## TAR workflow
+
+PRS compresses a single headerless stream and stores no filenames, original size, or variant marker, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
+
+```bash
+# Archive a directory, then compress the archive
+tar cf ./archive.tar ./dir/
+prs-rs-cli compress --source ./archive.tar --target ./archive.tar.prs
+
+# Decompress, then extract
+prs-rs-cli decompress --source ./archive.tar.prs --target ./archive.tar
+tar xf ./archive.tar
+```
+
+Always pass `--target`; without it, prs-rs-cli deletes the source file. Because the stream carries no metadata, keep note of which PRS variant (Legacy or Modern) produced the file alongside it. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting intermediates.
 
 ## Compatibility
 
