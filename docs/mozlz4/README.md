@@ -9,7 +9,7 @@ A practical guide to using `mozlz4` to compress and decompress files, including 
 - [Compress a TAR archive](#compress-a-tar-archive)
 - [Decompress and extract a TAR archive](#decompress-and-extract-a-tar-archive)
 - [Windows workflow](#windows-workflow)
-- [Using MozLZ4 with age](#using-mozlz4-with-age)
+- [Related integration guide](#related-integration-guide)
 - [Notes and limitations](#notes-and-limitations)
 
 ## What MozLZ4 is
@@ -22,7 +22,6 @@ The `mozlz4` utility covered by these examples handles the compression layer. It
 
 - `tar` packages files and directories into an archive.
 - `mozlz4` compresses or decompresses the data stream.
-- `age` can optionally encrypt the resulting compressed archive.
 
 This guide uses `.tar.mozlz4` for a TAR archive compressed with MozLZ4. The extension is descriptive; it does not change the file format.
 
@@ -98,27 +97,9 @@ For extraction, decompress the `.tar.mozlz4` file back to a `.tar` file, then us
 
 The exact Windows command-line syntax depends on the Windows build being used; use that build's own help output rather than copying the Linux/Android stream commands.
 
-## Using MozLZ4 with age
+## Related integration guide
 
-MozLZ4 compression can be combined with `age` encryption. Compress first, then encrypt:
-
-```bash
-tar -cf - ./dir/ ./file.ext | mozlz4 -z - - | age -R ./.agepubkey -o ./archive.tar.mozlz4.age
-```
-
-This example uses the x64-style `-z` compression option. For an ARM64 build, use its `-c` compression option instead:
-
-```bash
-tar -cf - ./dir/ ./file.ext | mozlz4 -c - - | age -R ./.agepubkey -o ./archive.tar.mozlz4.age
-```
-
-Decrypt, decompress, and extract:
-
-```bash
-age -d -i ./.ageprivkey ./archive.tar.mozlz4.age | mozlz4 -x - - | tar -xf -
-```
-
-See the [age guide](../age/README.md) for key generation, passphrase encryption, and further details.
+- [TAR + MozLZ4 + age](../integrations/age-mozlz4/README.md) — combine TAR archiving, MozLZ4 compression, and age encryption in a streaming pipeline.
 
 ## Notes and limitations
 
