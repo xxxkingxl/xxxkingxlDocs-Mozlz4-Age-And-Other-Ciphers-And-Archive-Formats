@@ -8,7 +8,9 @@ Yaz0 is Nintendo's LZ77-family compression format, used from the Nintendo 64 era
 - [Identification and the `.szs` ambiguity](#identification-and-the-szs-ambiguity)
 - [Tools](#tools)
 - [Build and usage](#build-and-usage)
+- [TAR workflow](#tar-workflow)
 - [What byte-exact encoding means](#what-byte-exact-encoding-means)
+- [TAR workflow](#tar-workflow)
 - [Compatibility](#compatibility)
 - [Notes and limitations](#notes-and-limitations)
 
@@ -136,6 +138,22 @@ auracomp -c -in "./input.bin" -out "./output.szs" -algo "Yaz0" -endian "Big"
 # Identify a file
 auracomp -mime -in "./input.szs"
 ```
+
+## TAR workflow
+
+Yaz0 compresses a single stream and stores no filenames, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
+
+```bash
+# Archive a directory, then compress the archive
+tar cf ./archive.tar ./dir/
+fastyz -c ./archive.tar -o ./archive.tar.szs
+
+# Decompress, then extract
+fastyz -d ./archive.tar.szs -o ./archive.tar
+tar xf ./archive.tar
+```
+
+Use `trueyz ./archive.tar -o ./archive.tar.szs` instead of FastYZ when the compressed bytes must match Nintendo's original encoder. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting the `.szs` or the intermediate archive.
 
 ## What byte-exact encoding means
 
