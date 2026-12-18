@@ -126,26 +126,61 @@ Options are `-o <file>`, `-a <n>` (alignment hint), `-f`/`--force`, `-h`/`--help
 
 ### Install dependencies by distribution
 
-FastYZ/TrueYZ themselves are built from source (above); these are the build tools. On CachyOS, check `pacman` first — its repositories carry many packages that vanilla Arch leaves to the AUR.
+FastYZ/TrueYZ themselves are built from source (above); these are the build tools. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
 
+**Arch / CachyOS**
+
+Pacman:
 ```bash
-# Arch / CachyOS (premake is in the official repos; AUR only if pacman lacks it)
 sudo pacman -S base-devel git premake
+```
 
-# Fedora 44
+AUR:
+Not needed: `base-devel`, `git`, and `premake` are in the official Arch/CachyOS repositories, and FastYZ/TrueYZ have no AUR package.
+
+**Fedora 44**
+
+DNF:
+```bash
 sudo dnf install gcc make git premake
+```
 
-# Ubuntu (no premake5 package; use the plain gcc build above, or a premake5 binary)
+**Ubuntu**
+
+APT:
+```bash
 sudo apt update && sudo apt install build-essential git
 ```
 
+Ubuntu has no `premake5` package; use the plain GCC build above, or download a premake5 binary.
+
 For the `auracomp` alternative, install the .NET runtime matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`):
 
+**Arch / CachyOS**
+
+Pacman:
 ```bash
-sudo pacman -S dotnet-runtime-10.0   # Arch / CachyOS (dotnet-runtime-8.0 also available)
-sudo dnf install dotnet-runtime-10.0 # Fedora 44
-sudo apt install dotnet-runtime-10.0 # Ubuntu (dotnet-runtime-8.0 on older releases)
+sudo pacman -S dotnet-runtime-10.0
 ```
+
+AUR:
+Not needed: `dotnet-runtime-10.0` (and `dotnet-runtime-8.0`) are in the official Arch/CachyOS repositories.
+
+**Fedora 44**
+
+DNF:
+```bash
+sudo dnf install dotnet-runtime-10.0
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt install dotnet-runtime-10.0
+```
+
+Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
 
 ### AuroraLib.Compression (`auracomp`)
 
