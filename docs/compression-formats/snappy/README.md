@@ -8,6 +8,7 @@ Snappy is Google's fast LZ77-family compression format. It prioritizes speed ove
 - [Identification](#identification)
 - [Tools](#tools)
 - [Build and usage](#build-and-usage)
+- [TAR workflow](#tar-workflow)
 - [Interoperability](#interoperability)
 - [Notes and limitations](#notes-and-limitations)
 
@@ -124,6 +125,20 @@ cat ./file.tar | snzip -t raw -s "$(stat -c %s ./file.tar)" > ./file.tar.raw
 ```
 
 Other options: `-h` help, `-s size` raw input size, `-b`/`-B` internal block size, `-R`/`-W` buffer sizes. Check `snzip -h` on your exact build before scripting flags.
+
+## TAR workflow
+
+Snappy compresses a single stream and stores no filenames, so for a directory, archive with TAR first — snzip supports standard input/output, so this works as a pipeline like the MozLZ4 workflow:
+
+```bash
+# Archive and compress in one pipeline
+tar cf - ./dir/ | snzip > ./archive.tar.sz
+
+# Decompress and extract in one pipeline
+snzip -dc ./archive.tar.sz | tar xf -
+```
+
+The file-based equivalent is `tar cf ./archive.tar ./dir/` followed by `snzip -k ./archive.tar`. Verify the archive before deleting intermediates, for example `snzcat ./archive.tar.sz | tar tf -` to list its contents without extracting.
 
 ## Interoperability
 
