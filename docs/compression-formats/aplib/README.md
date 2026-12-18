@@ -62,56 +62,30 @@ Raw/headerless data has no reliable magic. Identification is contextual or trial
 
 ### Install dependencies by distribution
 
-apultra is built from source (below). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+apultra is built from source (below). These cover that build, plus Python for the Python decompressor. Strip the Python packages if you do not use it. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
 **Arch / CachyOS**
 
 Pacman:
 ```bash
-sudo pacman -S base-devel git
+sudo pacman -S --needed base-devel git python python-pip
 ```
 
 AUR:
-Not needed: `base-devel` and `git` are in the official Arch/CachyOS repositories, and apultra has no AUR package.
+Not needed: all of these are in the official Arch/CachyOS repositories, and apultra has no AUR package.
 
 **Fedora 44**
 
 DNF:
 ```bash
-sudo dnf install gcc make git
+sudo dnf install gcc make git python3 python3-pip
 ```
 
 **Ubuntu**
 
 APT:
 ```bash
-sudo apt update && sudo apt install build-essential git
-```
-
-For the Python decompressor:
-
-**Arch / CachyOS**
-
-Pacman:
-```bash
-sudo pacman -S python python-pip
-```
-
-AUR:
-Not needed: `python` and `python-pip` are in the official Arch/CachyOS repositories.
-
-**Fedora 44**
-
-DNF:
-```bash
-sudo dnf install python3 python3-pip
-```
-
-**Ubuntu**
-
-APT:
-```bash
-sudo apt install python3 python3-venv python3-pip
+sudo apt update && sudo apt install build-essential git python3 python3-venv python3-pip
 ```
 
 ### apultra (compress and decompress)
