@@ -56,7 +56,7 @@ The reference repository includes example file tools, `6pack` (compressor) and `
 
 ## Tools
 
-- [aboood40091/FastLZ](https://github.com/aboood40091/FastLZ) — the tool used here, from the same author as FastYZ/TrueYZ. It is a fork of Ariya Hidayat's upstream [ariya/FastLZ](https://github.com/ariya/FastLZ) reference implementation (currently identical to upstream): just `fastlz.c` and `fastlz.h`, plus the `6pack`/`6unpack` example tools. MIT licensed, builds with GCC, Clang, Visual Studio, TinyCC, and many other compilers/architectures.
+- [FastLZ](https://github.com/ariya/FastLZ) — the reference implementation: just `fastlz.c` and `fastlz.h`, plus the `6pack`/`6unpack` example tools. MIT licensed, builds with GCC, Clang, Visual Studio, TinyCC, and many other compilers/architectures.
 - Language bindings exist for Rust, Python, JavaScript, Ruby, and Lua, and FastLZ is available through vcpkg. Binding outputs may add length prefixes or expose different level arguments, so verify a binding's byte format against raw reference blocks before assuming interchangeability.
 
 ## Build and usage
@@ -103,7 +103,7 @@ Remember to store the original length (and ideally a checksum) in your own conta
 ### `6pack` / `6unpack` example tools
 
 ```bash
-git clone https://github.com/aboood40091/FastLZ.git
+git clone https://github.com/ariya/FastLZ.git
 cd FastLZ
 make -C examples CC=gcc
 ```
