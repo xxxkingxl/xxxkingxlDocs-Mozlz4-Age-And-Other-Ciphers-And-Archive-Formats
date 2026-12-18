@@ -2,17 +2,10 @@
 
 MIO0 is an early Nintendo 64 LZ77-family compression format, used in games including *Super Mario 64* and *Mario Kart 64*. Unlike Yaz0's single interleaved stream, MIO0 separates layout bits, back-references, and literal bytes into different sections of one block.
 
-## Contents
-
-- [Format structure](#format-structure)
-- [Identification](#identification)
-- [Tools](#tools)
-- [Build and usage](#build-and-usage)
-- [TAR workflow](#tar-workflow)
-- [Compatibility](#compatibility)
-- [Notes and limitations](#notes-and-limitations)
-
 ## Format structure
+
+<details>
+<summary>Show Format structure</summary>
 
 MIO0 starts with a 16-byte header. In canonical Nintendo 64 data the fields after the magic are big-endian 32-bit values; some tools also support little-endian variants, so check which one a given block uses.
 
@@ -37,7 +30,12 @@ Copies may overlap the destination and must be performed byte-by-byte. Decoding 
 
 Alignment expectations vary by game. The header is 4-byte aligned in the games documented by the community; *Super Mario 64* aligns MIO0 blocks to 16-byte boundaries, and the back-reference section offset is normally 4-byte aligned. Treat exact padding/alignment as game- and decoder-specific unless the target is known.
 
-## Identification
+</details>
+
+## Identification & tools
+
+<details>
+<summary>Show Identification & tools</summary>
 
 For a standalone block:
 
@@ -53,17 +51,19 @@ Inside a larger Nintendo 64 asset or ROM it is harder:
 - **ROM byte order matters.** Z64 (big-endian), V64 (byte-swapped), and N64 (little-endian) images can hide the magic and header until the image is normalized.
 - **Magic may not be checked.** Some original game code does not verify the `MIO0` signature at all, so a referenced block can be MIO0 even with a damaged or absent magic — and a magic match alone does not prove a valid block.
 
-## Tools
+### Tools
 
 - [sm64tools](https://github.com/queueRAM/sm64tools) — the main, simpler route: MIT-licensed *Super Mario 64* ROM-hacking tool collection containing `libmio0`, a standalone `mio0` compressor/decompressor, and ROM-level tools that decompress and repack MIO0 blocks in place.
 - [AuroraLib.Compression](https://github.com/Venomalia/AuroraLib.Compression) — alternative managed C# library with an `auracomp` command-line tool. MIO0 is in the Nintendo package; big- and little-endian variants are supported, and the tool can scan a larger file for compressed streams.
 
-## Build and usage
+</details>
 
-### Install dependencies by distribution
+## Install (as package)
 
 <details>
-<summary>Show install commands (Arch/CachyOS, Fedora 44, Ubuntu)</summary>
+<summary>Show Install (as package)</summary>
+
+There is no pacman/AUR/DNF/APT package for `mio0`/`sm64tools` or `auracomp` itself; install the dependencies as packages, then build/download the tool in the next section.
 
 sm64tools is the main route and only needs a C toolchain, make, and git. The .NET runtime is only for the `auracomp` alternative (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`) — strip it if you only use sm64tools. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
@@ -95,6 +95,11 @@ Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_ne
 
 </details>
 
+## Build
+
+<details>
+<summary>Show Build</summary>
+
 ### sm64tools (`mio0`) — main route
 
 Build just the MIO0 tools from source; this avoids the extra dependencies the full tool collection needs:
@@ -104,6 +109,19 @@ git clone https://github.com/queueRAM/sm64tools.git
 cd sm64tools
 make mio0 sm64extend sm64compress
 ```
+
+### AuroraLib.Compression (`auracomp`) — alternative
+
+Use `auracomp` when you need little-endian MIO0, format identification, or scanning a larger file for compressed streams. Download a cross-platform build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
+
+</details>
+
+## Usage
+
+<details>
+<summary>Show Usage</summary>
+
+### sm64tools (`mio0`) — main route
 
 The standalone `mio0` tool is the simple compressor/decompressor. Compression is the default; `-d` decompresses, and `-o OFFSET` starts decompression at a byte offset inside a larger file (for example a ROM). Without an output name it writes `FILE.out`:
 
@@ -135,11 +153,6 @@ The ROM-level tools work on *Super Mario 64* ROMs directly:
 
 ### AuroraLib.Compression (`auracomp`) — alternative
 
-<details>
-<summary>Show auracomp alternative (little-endian MIO0, identification, scanning)</summary>
-
-Use `auracomp` when you need little-endian MIO0, format identification, or scanning a larger file for compressed streams. Download a cross-platform build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
-
 ```bash
 # Decompress (format auto-detection)
 auracomp -d -in "./input.mio0" -out "./output.bin"
@@ -160,6 +173,9 @@ Use `-endian "Little"` only when the target is known to use the little-endian va
 
 ## TAR workflow
 
+<details>
+<summary>Show TAR workflow</summary>
+
 MIO0 compresses a single block and stores no filenames, so for a directory, archive with TAR first and compress the `.tar` file with the standalone `mio0` tool, like the MozLZ4 workflow:
 
 ```bash
@@ -174,16 +190,25 @@ tar xf ./archive.tar
 
 Adjust the `./mio0` path to where you built sm64tools. This is a generic file workflow; it does not make the result a valid Nintendo 64 game asset. For game data, alignment and placement still have to match the target game. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting intermediates.
 
-## Compatibility
+</details>
+
+## Notes & info
+
+<details>
+<summary>Show Notes & info</summary>
+
+### Compatibility
 
 - **Yay0:** structurally closest, since it also separates flag, copy, and lookback sections — but the magic, header-field meanings, and match-length encoding differ. Not interchangeable.
 - **Yaz0:** interleaved flag/literal/back-reference stream with a different header. Not interchangeable. See [Yaz0 / SZS](../yaz0/README.md).
 - **LZ10/LZ11:** different header and interleaved token stream. Not interchangeable. See [LZ11](../lz11/README.md).
 - Match limits differ a lot between these relatives: MIO0 matches are at most 18 bytes, versus 273 for Yaz0 and up to 65,792 for LZ11. Similar LZ77 ancestry does not imply stream compatibility.
 
-## Notes and limitations
+### Notes and limitations
 
 - **No integrity check:** no checksum and no compressed size. Verify decompressed output size against the header, and `cmp` round trips before deleting intermediates.
 - **Embedded blocks need context:** without script references or known offsets, extraction from a ROM is heuristic.
 - **Alignment can matter to the game:** a block that decompresses fine in a generic tool can still be wrong for a specific loader if its alignment or padding differs from what that game expects.
 - **Extension is a clue only:** `.mio0` is a naming convention for extracted blocks; the magic plus structural validation is the real identification.
+
+</details>
