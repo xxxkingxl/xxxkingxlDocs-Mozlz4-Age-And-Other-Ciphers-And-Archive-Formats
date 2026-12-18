@@ -10,7 +10,11 @@ A collection of practical documentation, command-line examples, and workflows fo
 
 ### Encryption
 
-- [age file encryption](docs/age/README.md) — key generation, public-key and passphrase encryption, decryption, and TAR + MozLZ4 + age streaming examples.
+- [age file encryption](docs/age/README.md) — key generation, public-key and passphrase encryption, decryption, and CLI reference.
+
+### Integrations
+
+- [TAR + MozLZ4 + age](docs/integrations/age-mozlz4/README.md) — a streaming workflow combining TAR archiving, MozLZ4 compression, and age encryption.
 
 ## Repository layout
 
@@ -20,6 +24,9 @@ A collection of practical documentation, command-line examples, and workflows fo
 ├── docs/
 │   ├── age/
 │   │   └── README.md
+│   ├── integrations/
+│   │   └── age-mozlz4/
+│   │       └── README.md
 │   └── mozlz4/
 │       └── README.md
 └── assets/
