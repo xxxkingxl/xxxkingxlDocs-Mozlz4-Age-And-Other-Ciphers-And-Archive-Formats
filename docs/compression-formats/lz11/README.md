@@ -8,6 +8,7 @@ LZ11 is Nintendo's extended LZ77-family compression format, used in various Nint
 - [Identification](#identification)
 - [Tools](#tools)
 - [Build and usage](#build-and-usage)
+- [TAR workflow](#tar-workflow)
 - [Compatibility](#compatibility)
 - [Notes and limitations](#notes-and-limitations)
 
@@ -96,6 +97,22 @@ packed = nlzss11.compress(raw, level=7)  # levels 6-9
 ```
 
 `nlzss11.decompress_unsafe()` assumes well-formed input; do not use it on untrusted data.
+
+## TAR workflow
+
+LZ11 compresses a single stream and stores no filenames, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
+
+```bash
+# Archive a directory, then compress the archive
+tar cf ./archive.tar ./dir/
+auracomp -c -in "./archive.tar" -out "./archive.tar.lz11" -algo "LZ11"
+
+# Decompress, then extract
+auracomp -d -in "./archive.tar.lz11" -out "./archive.tar"
+tar xf ./archive.tar
+```
+
+Keep the standard header limit in mind: the uncompressed `.tar` must fit the 24-bit decompressed-size field (under 16 MiB) unless your encoder and decoder both support the extended-size variant. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting intermediates.
 
 ## Compatibility
 
