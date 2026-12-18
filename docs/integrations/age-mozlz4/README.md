@@ -2,7 +2,7 @@
 
 A guide to combining TAR archiving, Mozilla LZ4 (MozLZ4) compression, and [`age`](https://age-encryption.org/) encryption in a streaming workflow.
 
-This document focuses on the combined workflow. For the individual tools, see the [age guide](../../age/README.md) and the [MozLZ4 guide](../../mozlz4/README.md).
+This document focuses on the combined workflow. For the individual tools, see the [age guide](../../encryption/age/README.md) and the [MozLZ4 guide](../../compression-formats/mozlz4/README.md).
 
 ## How the pipeline works
 
@@ -44,7 +44,7 @@ age-keygen -y ./.ageprivkey -o ./.agepubkey
 - `.ageprivkey` is the private identity used for decryption. Keep it secret and back it up securely.
 - `.agepubkey` contains the public recipient key used for encryption. It can be shared with whoever needs to encrypt data for you.
 
-See the [age guide](../../age/README.md) for passphrase encryption and further key-management details.
+See the [age guide](../../encryption/age/README.md) for passphrase encryption and further key-management details.
 
 ## Enable pipeline error reporting
 
