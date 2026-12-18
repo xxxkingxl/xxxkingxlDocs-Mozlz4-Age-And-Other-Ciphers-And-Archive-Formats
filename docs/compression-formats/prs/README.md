@@ -110,7 +110,7 @@ Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_ne
 
 ### prs-rs-cli
 
-Download a Linux release archive from the [prs-rs releases page](https://github.com/Sewer56/prs-rs/releases), or build the CLI from source with Cargo:
+Build the CLI from source with Cargo for the `--target` examples below. The Linux release archive on the [prs-rs releases page](https://github.com/Sewer56/prs-rs/releases) (checked: 2.0.3) only accepts `--source` and works in place, deleting the original:
 
 ```bash
 git clone https://github.com/Sewer56/prs-rs.git
@@ -147,19 +147,17 @@ Because PRS has no magic, auto-detection is necessarily heuristic; prefer specif
 
 ## TAR workflow
 
-PRS compresses a single headerless stream and stores no filenames, original size, or variant marker, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
+PRS compresses a single headerless stream and stores no filenames, original size, or variant marker, so for a directory, archive with TAR and pipe the archive through PRS as one combo, like the MozLZ4 workflow. prs-rs-cli has no dedicated stdin/stdout mode, so the pipe goes through `/dev/stdin` and `/dev/stdout` (Linux):
 
 ```bash
-# Archive a directory, then compress the archive
-tar cf ./archive.tar ./dir/
-prs-rs-cli compress --source ./archive.tar --target ./archive.tar.prs
+# Archive and compress in one pipeline
+tar cf - ./dir/ | prs-rs-cli compress --source /dev/stdin --target ./archive.tar.prs
 
-# Decompress, then extract
-prs-rs-cli decompress --source ./archive.tar.prs --target ./archive.tar
-tar xf ./archive.tar
+# Decompress and extract in one pipeline
+prs-rs-cli decompress --source ./archive.tar.prs --target /dev/stdout | tar xf -
 ```
 
-Always pass `--target`; without it, prs-rs-cli deletes the source file. Because the stream carries no metadata, keep note of which PRS variant (Legacy or Modern) produced the file alongside it. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting intermediates.
+Always pass `--target`; without it, prs-rs-cli deletes the source file. Because the stream carries no metadata, keep note of which PRS variant (Legacy or Modern) produced the file alongside it. Verify before extracting for real, for example `prs-rs-cli decompress --source ./archive.tar.prs --target /dev/stdout | tar tf -` to list the contents.
 
 ## Compatibility
 
