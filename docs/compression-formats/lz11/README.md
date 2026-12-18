@@ -59,6 +59,24 @@ The `.lz11` extension (and the generic `.lz` some tools use) is a hint, not proo
 
 ## Build and usage
 
+### Install dependencies by distribution
+
+The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). On CachyOS, check `pacman` first — its repositories carry many packages that vanilla Arch leaves to the AUR.
+
+```bash
+sudo pacman -S dotnet-runtime-10.0   # Arch / CachyOS (dotnet-runtime-8.0 also available)
+sudo dnf install dotnet-runtime-10.0 # Fedora 44
+sudo apt update && sudo apt install dotnet-runtime-10.0 # Ubuntu (dotnet-runtime-8.0 on older releases)
+```
+
+For the nlzss11 Python library:
+
+```bash
+sudo pacman -S python python-pip     # Arch / CachyOS
+sudo dnf install python3 python3-pip # Fedora 44
+sudo apt install python3 python3-venv python3-pip # Ubuntu
+```
+
 ### AuroraLib.Compression (`auracomp`)
 
 Download a cross-platform `auracomp` build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
