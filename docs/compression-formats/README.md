@@ -1,12 +1,12 @@
-# Obscure Compression Formats
+# Compression Formats
 
-A growing reference for less-common, application-specific, and platform-specific compression formats. This section will document their formats, tools, command-line usage, compatibility, and practical workflows.
+A growing reference for general-purpose, application-specific, and platform-specific compression formats. This section documents formats, tools, command-line usage, compatibility, and practical workflows.
 
 ## Format index
 
 | Format / extension | Compression type | Tool / implementation | Documentation |
 |---|---|---|---|
-| `.mozlz4` | LZ4 with Mozilla-specific framing | [mozlz4](https://github.com/andikleen/mozlz4) | [MozLZ4 guide](../mozlz4/README.md) |
+| `.mozlz4` | LZ4 with Mozilla-specific framing | [mozlz4](https://github.com/andikleen/mozlz4) | [MozLZ4 guide](mozlz4/README.md) |
 | `.yaz0` / `.szs` | Nintendo LZ77 variant | [FastYZ](https://github.com/aboood40091/FastYZ) | [Yaz0 / SZS](yaz0/README.md) |
 | `.yaz0` / `.szs` | Nintendo LZ77; byte-exact encoding | [TrueYZ](https://github.com/aboood40091/FastYZ) | [Yaz0 / SZS](yaz0/README.md) |
 | `.mio0` | Nintendo 64 LZ77 variant | [MIO0](https://github.com/queueRAM/MIO0) | [MIO0](mio0/README.md) |
