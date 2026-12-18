@@ -124,6 +124,29 @@ trueyz -a 32 ./file.bin
 
 Options are `-o <file>`, `-a <n>` (alignment hint), `-f`/`--force`, `-h`/`--help`, and `-v`/`--version`.
 
+### Install dependencies by distribution
+
+FastYZ/TrueYZ themselves are built from source (above); these are the build tools. On CachyOS, check `pacman` first — its repositories carry many packages that vanilla Arch leaves to the AUR.
+
+```bash
+# Arch / CachyOS (premake is in the official repos; AUR only if pacman lacks it)
+sudo pacman -S base-devel git premake
+
+# Fedora 44
+sudo dnf install gcc make git premake
+
+# Ubuntu (no premake5 package; use the plain gcc build above, or a premake5 binary)
+sudo apt update && sudo apt install build-essential git
+```
+
+For the `auracomp` alternative, install the .NET runtime matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`):
+
+```bash
+sudo pacman -S dotnet-runtime-10.0   # Arch / CachyOS (dotnet-runtime-8.0 also available)
+sudo dnf install dotnet-runtime-10.0 # Fedora 44
+sudo apt install dotnet-runtime-10.0 # Ubuntu (dotnet-runtime-8.0 on older releases)
+```
+
 ### AuroraLib.Compression (`auracomp`)
 
 Download a cross-platform `auracomp` build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
