@@ -2,17 +2,10 @@
 
 Snappy is Google's fast LZ77-family compression format. It prioritizes speed over ratio and has no entropy-coding stage. Two layers matter here: the **raw Snappy block format**, and the **framed format** (`.sz`) that wraps raw blocks in chunks for streaming and integrity checking. The `snzip` tool produces framed `.sz` files by default, gzip-style.
 
-## Contents
-
-- [Format structure](#format-structure)
-- [Identification](#identification)
-- [Tools](#tools)
-- [Build and usage](#build-and-usage)
-- [TAR workflow](#tar-workflow)
-- [Interoperability](#interoperability)
-- [Notes and limitations](#notes-and-limitations)
-
 ## Format structure
+
+<details>
+<summary>Show Format structure</summary>
 
 ### Raw Snappy block
 
@@ -44,20 +37,30 @@ ff 06 00 00 73 4e 61 50 70 59
 
 One compressed or uncompressed chunk represents at most 65,536 uncompressed bytes. The CRC is CRC-32C of the uncompressed chunk data, masked by rotating right 15 bits and adding `0xa282ead8`, stored little-endian. There is no EOF chunk; the stream ends at end of file. The recommended identification is the `.sz` extension and MIME type `application/x-snappy-framed`, though neither was officially registered.
 
-## Identification
+</details>
+
+## Identification & tools
+
+<details>
+<summary>Show Identification & tools</summary>
+
+### Identification
 
 - Framed `.sz`: check for the 10-byte stream identifier above. That is strong identification.
 - Raw Snappy: no magic at all. Identification needs context plus a trial decode that consumes the input exactly and produces the declared length.
 - Extension alone is unreliable: `.sz` may be current or old framing (see [Interoperability](#interoperability)), and `.snappy` is used by Hadoop and legacy Java framings. Prefer header detection, and specify the format explicitly for raw data.
 
-## Tools
+### Tools
 
 - [snzip](https://github.com/kubo/snzip) — gzip-like CLI built on Google's libsnappy. Since snzip 1.0.0 its default output is the official framed format (called `framing2` in snzip). It also reads/writes several legacy Snappy framings via `-t`.
 - [google/snappy](https://github.com/google/snappy) — the reference C++ library, if you need to embed Snappy rather than use a CLI.
 
-## Build and usage
+</details>
 
-### Install by distribution
+## Install (as package)
+
+<details>
+<summary>Show Install (as package)</summary>
 
 CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, and `snzip` is one of them, so check `pacman` first there.
 
@@ -89,6 +92,15 @@ APT (build dependencies; build snzip as below):
 sudo apt update && sudo apt install build-essential git autoconf automake libtool libsnappy-dev
 ```
 
+</details>
+
+## Build
+
+<details>
+<summary>Show Build</summary>
+
+### snzip
+
 Then build snzip from a release tarball or a Git checkout:
 
 ```bash
@@ -101,6 +113,13 @@ make install
 ```
 
 If libsnappy is installed outside `/usr` or `/usr/local`, point configure at it: `./configure --with-snappy=/path/to/snappy-prefix`. Check your distribution's repositories before assuming a ready-made `snzip` package exists.
+
+</details>
+
+## Usage
+
+<details>
+<summary>Show Usage</summary>
 
 ### Compress and decompress
 
@@ -152,7 +171,12 @@ cat ./file.tar | snzip -t raw -s "$(stat -c %s ./file.tar)" > ./file.tar.raw
 
 Other options: `-h` help, `-s size` raw input size, `-b`/`-B` internal block size, `-R`/`-W` buffer sizes. Check `snzip -h` on your exact build before scripting flags.
 
+</details>
+
 ## TAR workflow
+
+<details>
+<summary>Show TAR workflow</summary>
 
 Snappy compresses a single stream and stores no filenames, so for a directory, archive with TAR first — snzip supports standard input/output, so this works as a pipeline like the MozLZ4 workflow:
 
@@ -166,7 +190,14 @@ snzip -dc ./archive.tar.sz | tar xf -
 
 The file-based equivalent is `tar cf ./archive.tar ./dir/` followed by `snzip -k ./archive.tar`. Verify the archive before deleting intermediates, for example `snzcat ./archive.tar.sz | tar tf -` to list its contents without extracting.
 
-## Interoperability
+</details>
+
+## Notes & info
+
+<details>
+<summary>Show Notes & info</summary>
+
+### Interoperability
 
 These all contain raw Snappy blocks, but their wrappers differ and are generally **not interchangeable**:
 
@@ -182,10 +213,12 @@ These all contain raw Snappy blocks, but their wrappers differ and are generally
 
 When exchanging files, say which framing you mean — "Snappy" alone is ambiguous, and a decoder for one wrapper will not necessarily read another.
 
-## Notes and limitations
+### Notes and limitations
 
 - **Speed over ratio:** no Huffman/entropy stage, so Snappy output is usually larger than DEFLATE-based formats. It shines where CPU time matters more than size.
 - **Raw format has no safety net:** no magic, checksum, filename, or timestamp. Prefer framed `.sz` for files.
 - **CRC is not security:** CRC-32C detects many corruptions but is not authentication or encryption. Compression is not encryption; see the [age guide](../../encryption/age/README.md) for actual encryption.
 - **No stored metadata:** framed `.sz` does not embed the original filename or timestamps. snzip preserves filesystem attributes on the output file where it can, but that metadata is not in the stream.
 - **Tested example:** snzip 1.0.5 built against libsnappy on Ubuntu 24.04 round-tripped a 120,120-byte sample (`snzip -k -c` then `snzip -dc`, verified with `cmp`); the output started with the `ff 06 00 00 73 4e 61 50 70 59` stream identifier, as documented above.
+
+</details>
