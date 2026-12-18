@@ -8,6 +8,7 @@ FastLZ is Ariya Hidayat's MIT-licensed, byte-aligned LZ77 block compressor, writ
 - [Identification](#identification)
 - [Tools](#tools)
 - [Build and usage](#build-and-usage)
+- [TAR workflow](#tar-workflow)
 - [Compatibility](#compatibility)
 - [Notes and limitations](#notes-and-limitations)
 
@@ -96,6 +97,24 @@ cmp ./sample.bin ./out/sample.bin
 ```
 
 **Warning:** `6unpack` takes only the archive filename and extracts under the stored name. Run it in a scratch/output directory, especially for archives you did not create yourself, so it cannot overwrite files in your working directory.
+
+## TAR workflow
+
+A raw FastLZ block stores no filenames, original size, or checksum, so for a directory, archive with TAR first and compress the `.tar` file with the `6pack` example container, like the MozLZ4 workflow:
+
+```bash
+# Archive a directory, then compress the archive
+tar cf ./archive.tar ./dir/
+./examples/6pack -2 ./archive.tar ./archive.tar.6pk
+
+# Decompress in a scratch directory (6unpack uses the stored filename), then extract
+mkdir -p ./out
+cp ./archive.tar.6pk ./out/
+(cd ./out && ../examples/6unpack ./archive.tar.6pk)
+tar xf ./out/archive.tar
+```
+
+Remember that `.6pk` is the example container, not a raw `.fastlz` block; anyone receiving the file needs `6unpack` or a compatible decoder. Verify the decompressed `.tar` (for example with `tar tf ./out/archive.tar`) before deleting intermediates.
 
 ## Compatibility
 
