@@ -60,6 +60,60 @@ Raw/headerless data has no reliable magic. Identification is contextual or trial
 
 ## Build and usage
 
+### Install dependencies by distribution
+
+apultra is built from source (below). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+
+**Arch / CachyOS**
+
+Pacman:
+```bash
+sudo pacman -S base-devel git
+```
+
+AUR:
+Not needed: `base-devel` and `git` are in the official Arch/CachyOS repositories, and apultra has no AUR package.
+
+**Fedora 44**
+
+DNF:
+```bash
+sudo dnf install gcc make git
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt update && sudo apt install build-essential git
+```
+
+For the Python decompressor:
+
+**Arch / CachyOS**
+
+Pacman:
+```bash
+sudo pacman -S python python-pip
+```
+
+AUR:
+Not needed: `python` and `python-pip` are in the official Arch/CachyOS repositories.
+
+**Fedora 44**
+
+DNF:
+```bash
+sudo dnf install python3 python3-pip
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt install python3 python3-venv python3-pip
+```
+
 ### apultra (compress and decompress)
 
 ```bash
