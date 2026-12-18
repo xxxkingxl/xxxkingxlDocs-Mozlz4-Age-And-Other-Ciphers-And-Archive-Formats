@@ -61,6 +61,34 @@ The reference repository includes example file tools, `6pack` (compressor) and `
 
 ## Build and usage
 
+### Install dependencies by distribution
+
+FastLZ and its `6pack`/`6unpack` example tools are built from source (below). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+
+**Arch / CachyOS**
+
+Pacman:
+```bash
+sudo pacman -S base-devel git
+```
+
+AUR:
+Not needed: `base-devel` and `git` are in the official Arch/CachyOS repositories, and FastLZ has no AUR package.
+
+**Fedora 44**
+
+DNF:
+```bash
+sudo dnf install gcc make git
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt update && sudo apt install build-essential git
+```
+
 ### Library
 
 Drop `fastlz.c` and `fastlz.h` into your project; there is no build system to run. The core API:
