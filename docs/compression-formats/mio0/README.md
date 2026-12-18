@@ -62,6 +62,9 @@ Inside a larger Nintendo 64 asset or ROM it is harder:
 
 ### Install dependencies by distribution
 
+<details>
+<summary>Show install commands (Arch/CachyOS, Fedora 44, Ubuntu)</summary>
+
 sm64tools is the main route and only needs a C toolchain, make, and git. The .NET runtime is only for the `auracomp` alternative (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`) — strip it if you only use sm64tools. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
 **Arch / CachyOS**
@@ -89,6 +92,8 @@ sudo apt update && sudo apt install build-essential git dotnet-runtime-10.0
 ```
 
 Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
+
+</details>
 
 ### sm64tools (`mio0`) — main route
 
@@ -130,6 +135,9 @@ The ROM-level tools work on *Super Mario 64* ROMs directly:
 
 ### AuroraLib.Compression (`auracomp`) — alternative
 
+<details>
+<summary>Show auracomp alternative (little-endian MIO0, identification, scanning)</summary>
+
 Use `auracomp` when you need little-endian MIO0, format identification, or scanning a larger file for compressed streams. Download a cross-platform build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
 
 ```bash
@@ -147,6 +155,8 @@ auracomp -decompress -in "./game.z64" -out "./output_folder" -scan
 ```
 
 Use `-endian "Little"` only when the target is known to use the little-endian variant; Nintendo 64 data is big-endian.
+
+</details>
 
 ## TAR workflow
 
