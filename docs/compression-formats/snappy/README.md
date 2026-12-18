@@ -57,10 +57,36 @@ One compressed or uncompressed chunk represents at most 65,536 uncompressed byte
 
 ## Build and usage
 
-snzip depends on libsnappy. On Debian/Ubuntu, install the development package first:
+### Install by distribution
 
+CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, and `snzip` is one of them, so check `pacman` first there.
+
+**Arch / CachyOS**
+
+Pacman (CachyOS):
 ```bash
-sudo apt install build-essential libsnappy-dev
+sudo pacman -S snzip
+```
+
+AUR:
+```bash
+paru -S snzip
+```
+
+Use the AUR package on vanilla Arch, where `snzip` is not in the official repositories.
+
+**Fedora 44**
+
+DNF (build dependencies; build snzip as below):
+```bash
+sudo dnf install gcc make git autoconf automake libtool snappy-devel
+```
+
+**Ubuntu**
+
+APT (build dependencies; build snzip as below):
+```bash
+sudo apt update && sudo apt install build-essential git autoconf automake libtool libsnappy-dev
 ```
 
 Then build snzip from a release tarball or a Git checkout:
