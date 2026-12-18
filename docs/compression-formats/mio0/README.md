@@ -8,6 +8,7 @@ MIO0 is an early Nintendo 64 LZ77-family compression format, used in games inclu
 - [Identification](#identification)
 - [Tools](#tools)
 - [Build and usage](#build-and-usage)
+- [TAR workflow](#tar-workflow)
 - [Compatibility](#compatibility)
 - [Notes and limitations](#notes-and-limitations)
 
@@ -103,6 +104,22 @@ sm64compress -c ./sm64.z64
 ```
 
 These are *Super Mario 64* ROM tools, not generic standalone converters: `sm64extend` accepts Z64, V64, and N64 ROM inputs, decompresses MIO0 blocks into the extended area, and rewrites `0x18` level commands to `0x17`. Work on a copy of the ROM, not the original.
+
+## TAR workflow
+
+MIO0 compresses a single block and stores no filenames, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
+
+```bash
+# Archive a directory, then compress the archive
+tar cf ./archive.tar ./dir/
+auracomp -c -in "./archive.tar" -out "./archive.tar.mio0" -algo "MIO0" -endian "Big"
+
+# Decompress, then extract
+auracomp -d -in "./archive.tar.mio0" -out "./archive.tar"
+tar xf ./archive.tar
+```
+
+This is a generic file workflow; it does not make the result a valid Nintendo 64 game asset. For game data, alignment and placement still have to match the target game. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting intermediates.
 
 ## Compatibility
 
