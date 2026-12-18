@@ -62,20 +62,58 @@ Inside a larger Nintendo 64 asset or ROM it is harder:
 
 ### Install dependencies by distribution
 
-The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). On CachyOS, check `pacman` first — its repositories carry many packages that vanilla Arch leaves to the AUR.
+The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
 
+**Arch / CachyOS**
+
+Pacman:
 ```bash
-sudo pacman -S dotnet-runtime-10.0   # Arch / CachyOS (dotnet-runtime-8.0 also available)
-sudo dnf install dotnet-runtime-10.0 # Fedora 44
-sudo apt update && sudo apt install dotnet-runtime-10.0 # Ubuntu (dotnet-runtime-8.0 on older releases)
+sudo pacman -S dotnet-runtime-10.0
 ```
 
-Building sm64tools from source instead needs a C toolchain and git:
+AUR:
+Not needed: `dotnet-runtime-10.0` (and `dotnet-runtime-8.0`) are in the official Arch/CachyOS repositories, and `auracomp` has no AUR package.
 
+**Fedora 44**
+
+DNF:
 ```bash
-sudo pacman -S base-devel git cmake          # Arch / CachyOS
-sudo dnf install gcc make cmake git          # Fedora 44
-sudo apt install build-essential cmake git   # Ubuntu
+sudo dnf install dotnet-runtime-10.0
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt update && sudo apt install dotnet-runtime-10.0
+```
+
+Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
+
+Building sm64tools from source instead needs a C toolchain, CMake, and git:
+
+**Arch / CachyOS**
+
+Pacman:
+```bash
+sudo pacman -S base-devel git cmake
+```
+
+AUR:
+Not needed: these are in the official Arch/CachyOS repositories, and sm64tools has no AUR package.
+
+**Fedora 44**
+
+DNF:
+```bash
+sudo dnf install gcc make cmake git
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt install build-essential cmake git
 ```
 
 ### AuroraLib.Compression (`auracomp`)
