@@ -54,56 +54,30 @@ Usually a `.prs` file is identified only by its extension and game context. Ther
 
 ### Install dependencies by distribution
 
-prs-rs-cli is a release download or a Cargo build (below). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+prs-rs-cli is a Cargo build (below). These cover that build, plus the .NET runtime for the `auracomp` alternative (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). Strip the .NET runtime if you do not use `auracomp`. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
 **Arch / CachyOS**
 
 Pacman:
 ```bash
-sudo pacman -S base-devel git rust
+sudo pacman -S --needed base-devel git rust dotnet-runtime-10.0
 ```
 
 AUR:
-Not needed: `base-devel`, `git`, and `rust` are in the official Arch/CachyOS repositories, and prs-rs has no AUR package.
+Not needed: all of these are in the official Arch/CachyOS repositories (`dotnet-runtime-8.0` is available too), and prs-rs has no AUR package.
 
 **Fedora 44**
 
 DNF:
 ```bash
-sudo dnf install gcc make git cargo
+sudo dnf install gcc make git cargo dotnet-runtime-10.0
 ```
 
 **Ubuntu**
 
 APT:
 ```bash
-sudo apt update && sudo apt install build-essential git cargo
-```
-
-For the `auracomp` alternative, install the .NET runtime matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`):
-
-**Arch / CachyOS**
-
-Pacman:
-```bash
-sudo pacman -S dotnet-runtime-10.0
-```
-
-AUR:
-Not needed: `dotnet-runtime-10.0` (and `dotnet-runtime-8.0`) are in the official Arch/CachyOS repositories.
-
-**Fedora 44**
-
-DNF:
-```bash
-sudo dnf install dotnet-runtime-10.0
-```
-
-**Ubuntu**
-
-APT:
-```bash
-sudo apt install dotnet-runtime-10.0
+sudo apt update && sudo apt install build-essential git cargo dotnet-runtime-10.0
 ```
 
 Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
