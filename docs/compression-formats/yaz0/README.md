@@ -126,61 +126,33 @@ Options are `-o <file>`, `-a <n>` (alignment hint), `-f`/`--force`, `-h`/`--help
 
 ### Install dependencies by distribution
 
-FastYZ/TrueYZ themselves are built from source (above); these are the build tools. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+FastYZ/TrueYZ themselves are built from source (above). These cover that build, plus the .NET runtime for the `auracomp` alternative (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). Strip `premake` if you use the plain GCC build, and strip the .NET runtime if you do not use `auracomp`. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
 **Arch / CachyOS**
 
 Pacman:
 ```bash
-sudo pacman -S base-devel git premake
+sudo pacman -S --needed base-devel git premake dotnet-runtime-10.0
 ```
 
 AUR:
-Not needed: `base-devel`, `git`, and `premake` are in the official Arch/CachyOS repositories, and FastYZ/TrueYZ have no AUR package.
+Not needed: all of these are in the official Arch/CachyOS repositories (`dotnet-runtime-8.0` is available too), and FastYZ/TrueYZ have no AUR package.
 
 **Fedora 44**
 
 DNF:
 ```bash
-sudo dnf install gcc make git premake
+sudo dnf install gcc make git premake dotnet-runtime-10.0
 ```
 
 **Ubuntu**
 
 APT:
 ```bash
-sudo apt update && sudo apt install build-essential git
+sudo apt update && sudo apt install build-essential git dotnet-runtime-10.0
 ```
 
-Ubuntu has no `premake5` package; use the plain GCC build above, or download a premake5 binary.
-
-For the `auracomp` alternative, install the .NET runtime matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`):
-
-**Arch / CachyOS**
-
-Pacman:
-```bash
-sudo pacman -S dotnet-runtime-10.0
-```
-
-AUR:
-Not needed: `dotnet-runtime-10.0` (and `dotnet-runtime-8.0`) are in the official Arch/CachyOS repositories.
-
-**Fedora 44**
-
-DNF:
-```bash
-sudo dnf install dotnet-runtime-10.0
-```
-
-**Ubuntu**
-
-APT:
-```bash
-sudo apt install dotnet-runtime-10.0
-```
-
-Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
+Ubuntu has no `premake5` package; use the plain GCC build above, or download a premake5 binary. Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
 
 ### AuroraLib.Compression (`auracomp`)
 
