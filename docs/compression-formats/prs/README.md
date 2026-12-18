@@ -52,6 +52,25 @@ Usually a `.prs` file is identified only by its extension and game context. Ther
 
 ## Build and usage
 
+### Install dependencies by distribution
+
+prs-rs-cli is a release download or a Cargo build (below). On CachyOS, check `pacman` first — its repositories carry many packages that vanilla Arch leaves to the AUR.
+
+```bash
+# Build toolchain for building prs-rs-cli from source
+sudo pacman -S base-devel git rust   # Arch / CachyOS
+sudo dnf install gcc make git cargo  # Fedora 44
+sudo apt update && sudo apt install build-essential git cargo # Ubuntu
+```
+
+For the `auracomp` alternative, install the .NET runtime matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`):
+
+```bash
+sudo pacman -S dotnet-runtime-10.0   # Arch / CachyOS (dotnet-runtime-8.0 also available)
+sudo dnf install dotnet-runtime-10.0 # Fedora 44
+sudo apt install dotnet-runtime-10.0 # Ubuntu (dotnet-runtime-8.0 on older releases)
+```
+
 ### prs-rs-cli
 
 Download a Linux release archive from the [prs-rs releases page](https://github.com/Sewer56/prs-rs/releases), or build the CLI from source with Cargo:
