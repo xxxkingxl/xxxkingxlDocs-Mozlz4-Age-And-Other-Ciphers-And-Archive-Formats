@@ -61,59 +61,33 @@ The `.lz11` extension (and the generic `.lz` some tools use) is a hint, not proo
 
 ### Install dependencies by distribution
 
-The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+These cover both routes below: the .NET runtime for the `auracomp` release download (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`), and Python for the nlzss11 library. Strip the half for the route you are not using. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
 **Arch / CachyOS**
 
 Pacman:
 ```bash
-sudo pacman -S dotnet-runtime-10.0
+sudo pacman -S --needed dotnet-runtime-10.0 python python-pip
 ```
 
 AUR:
-Not needed: `dotnet-runtime-10.0` (and `dotnet-runtime-8.0`) are in the official Arch/CachyOS repositories, and `auracomp` has no AUR package.
+Not needed: all of these are in the official Arch/CachyOS repositories (`dotnet-runtime-8.0` is available too), and `auracomp` has no AUR package.
 
 **Fedora 44**
 
 DNF:
 ```bash
-sudo dnf install dotnet-runtime-10.0
+sudo dnf install dotnet-runtime-10.0 python3 python3-pip
 ```
 
 **Ubuntu**
 
 APT:
 ```bash
-sudo apt update && sudo apt install dotnet-runtime-10.0
+sudo apt update && sudo apt install dotnet-runtime-10.0 python3 python3-venv python3-pip
 ```
 
 Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
-
-For the nlzss11 Python library:
-
-**Arch / CachyOS**
-
-Pacman:
-```bash
-sudo pacman -S python python-pip
-```
-
-AUR:
-Not needed: `python` and `python-pip` are in the official Arch/CachyOS repositories.
-
-**Fedora 44**
-
-DNF:
-```bash
-sudo dnf install python3 python3-pip
-```
-
-**Ubuntu**
-
-APT:
-```bash
-sudo apt install python3 python3-venv python3-pip
-```
 
 ### AuroraLib.Compression (`auracomp`)
 
