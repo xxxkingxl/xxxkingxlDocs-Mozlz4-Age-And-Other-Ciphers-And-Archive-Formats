@@ -50,8 +50,12 @@ The `.yaz0` extension is a much stronger hint than `.szs`, but the header check 
 
 ## Tools
 
-- [FastYZ](https://github.com/aboood40091/FastYZ) — very fast C/C++ Yaz0 compressor and decompressor, adapted from FastLZ. Greedy parsing: speed over compression ratio. Output is valid standard Yaz0 and byte-identical regardless of host endianness.
-- [TrueYZ](https://github.com/aboood40091/TrueYZ) — byte-exact Yaz0 **encoder only**; it has no decompression mode. Pair it with FastYZ for decompression and round-trip checks.
+FastYZ and TrueYZ are two versions of the same Yaz0 tooling by the same author, with different goals:
+
+- [FastYZ](https://github.com/aboood40091/FastYZ) — the fast implementation: very fast C/C++ Yaz0 compressor and decompressor, adapted from FastLZ. Greedy parsing, so speed over compression ratio, and its compressed bytes are not necessarily the same choices Nintendo's original encoder would make. Output is valid standard Yaz0 and byte-identical regardless of host endianness.
+- [TrueYZ](https://github.com/aboood40091/TrueYZ) — the byte-accurate version: it reproduces Nintendo's original encoder (reconstructed from the found source behaviour) byte for byte. It is an **encoder only** with no decompression mode; pair it with FastYZ for decompression and round-trip checks.
+
+Both produce Yaz0 streams that decompress to exactly the same data. The difference is in the compressed bytes themselves: TrueYZ matches the original encoder's choices, FastYZ makes faster, usually larger ones.
 - [AuroraLib.Compression](https://github.com/Venomalia/AuroraLib.Compression) — managed C# library with an `auracomp` command-line tool; supports Yaz0/Yaz1 and big- and little-endian variants.
 
 ## Build and usage
