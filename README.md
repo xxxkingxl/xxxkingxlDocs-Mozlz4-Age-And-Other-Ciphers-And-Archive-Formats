@@ -16,15 +16,15 @@ A collection of practical documentation, command-line examples, and workflows fo
 ├── docs/
 │   └── age/
 │       └── README.md
-└── a/                  # assets
+└── assets/
     ├── img/            # images and diagrams
     └── aux/            # auxiliary assets and supporting files
 ```
 
 - `docs/` contains the written guides.
-- `a/` is the short-form assets directory.
-- `a/img/` is for images and diagrams.
-- `a/aux/` is for auxiliary assets and supporting files.
+- `assets/` contains repository assets.
+- `assets/img/` is for images and diagrams.
+- `assets/aux/` is for auxiliary assets and supporting files.
 
 ## Scope
 
