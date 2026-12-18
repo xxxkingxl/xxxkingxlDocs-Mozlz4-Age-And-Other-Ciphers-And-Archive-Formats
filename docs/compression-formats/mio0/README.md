@@ -60,6 +60,24 @@ Inside a larger Nintendo 64 asset or ROM it is harder:
 
 ## Build and usage
 
+### Install dependencies by distribution
+
+The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). On CachyOS, check `pacman` first — its repositories carry many packages that vanilla Arch leaves to the AUR.
+
+```bash
+sudo pacman -S dotnet-runtime-10.0   # Arch / CachyOS (dotnet-runtime-8.0 also available)
+sudo dnf install dotnet-runtime-10.0 # Fedora 44
+sudo apt update && sudo apt install dotnet-runtime-10.0 # Ubuntu (dotnet-runtime-8.0 on older releases)
+```
+
+Building sm64tools from source instead needs a C toolchain and git:
+
+```bash
+sudo pacman -S base-devel git cmake          # Arch / CachyOS
+sudo dnf install gcc make cmake git          # Fedora 44
+sudo apt install build-essential cmake git   # Ubuntu
+```
+
 ### AuroraLib.Compression (`auracomp`)
 
 Download a cross-platform `auracomp` build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
