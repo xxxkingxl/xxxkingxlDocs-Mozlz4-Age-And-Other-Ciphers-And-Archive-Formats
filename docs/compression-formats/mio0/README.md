@@ -62,59 +62,33 @@ Inside a larger Nintendo 64 asset or ROM it is harder:
 
 ### Install dependencies by distribution
 
-The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+These cover both routes below: the .NET runtime for the `auracomp` release download (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`), and the C toolchain, CMake, and git for building sm64tools from source. Strip the half for the route you are not using. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
 **Arch / CachyOS**
 
 Pacman:
 ```bash
-sudo pacman -S dotnet-runtime-10.0
+sudo pacman -S --needed dotnet-runtime-10.0 base-devel git cmake
 ```
 
 AUR:
-Not needed: `dotnet-runtime-10.0` (and `dotnet-runtime-8.0`) are in the official Arch/CachyOS repositories, and `auracomp` has no AUR package.
+Not needed: all of these are in the official Arch/CachyOS repositories (`dotnet-runtime-8.0` is available too), and neither `auracomp` nor sm64tools has an AUR package.
 
 **Fedora 44**
 
 DNF:
 ```bash
-sudo dnf install dotnet-runtime-10.0
+sudo dnf install dotnet-runtime-10.0 gcc make cmake git
 ```
 
 **Ubuntu**
 
 APT:
 ```bash
-sudo apt update && sudo apt install dotnet-runtime-10.0
+sudo apt update && sudo apt install dotnet-runtime-10.0 build-essential cmake git
 ```
 
 Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
-
-Building sm64tools from source instead needs a C toolchain, CMake, and git:
-
-**Arch / CachyOS**
-
-Pacman:
-```bash
-sudo pacman -S base-devel git cmake
-```
-
-AUR:
-Not needed: these are in the official Arch/CachyOS repositories, and sm64tools has no AUR package.
-
-**Fedora 44**
-
-DNF:
-```bash
-sudo dnf install gcc make cmake git
-```
-
-**Ubuntu**
-
-APT:
-```bash
-sudo apt install build-essential cmake git
-```
 
 ### AuroraLib.Compression (`auracomp`)
 
