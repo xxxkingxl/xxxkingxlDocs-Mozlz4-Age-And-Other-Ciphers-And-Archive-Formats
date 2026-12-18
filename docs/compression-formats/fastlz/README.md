@@ -2,17 +2,10 @@
 
 FastLZ is Ariya Hidayat's MIT-licensed, byte-aligned LZ77 block compressor, written in portable ANSI C. It prioritizes speed over ratio. A raw FastLZ block is meant to be embedded in another file or container; it is not a self-describing archive format, and the `.fastlz` extension is a local naming convention rather than proof of a standard container.
 
-## Contents
-
-- [Format structure](#format-structure)
-- [Identification](#identification)
-- [Tools](#tools)
-- [Build and usage](#build-and-usage)
-- [TAR workflow](#tar-workflow)
-- [Compatibility](#compatibility)
-- [Notes and limitations](#notes-and-limitations)
-
 ## Format structure
+
+<details>
+<summary>Show Format structure</summary>
 
 ### Raw block
 
@@ -48,22 +41,32 @@ The reference repository includes example file tools, `6pack` (compressor) and `
 - A block can be stored uncompressed when compression is not useful.
 - Common associated extensions are `.6pack` and `.6pk`, but the tool takes an explicit output filename and does not force an extension.
 
-## Identification
+</details>
+
+## Identification & tools
+
+<details>
+<summary>Show Identification & tools</summary>
+
+### Identification
 
 - **`6pack` container:** strong identification by the 8-byte magic above; then parse chunks and verify Adler-32 checksums.
 - **Raw block:** no reliable magic. Only weak structural checks exist — first byte's top three bits are `000` or `001`, the first literal run fits inside the block, and trial decompression with a known expected output size succeeds and consumes the block exactly. Context (known block lengths, the containing application format, expected decompressed size) is essential.
 - **Other wrappers exist:** applications often add their own framing, for example Netty's `FLZ` frame format or a 4-byte little-endian original-length prefix in some bindings. A `.fastlz` file from one ecosystem may not be interchangeable with another unless both are known to be raw blocks or the same wrapper.
 
-## Tools
+### Tools
 
 - [FastLZ](https://github.com/ariya/FastLZ) — the reference implementation: just `fastlz.c` and `fastlz.h`, plus the `6pack`/`6unpack` example tools. MIT licensed, builds with GCC, Clang, Visual Studio, TinyCC, and many other compilers/architectures.
 - Language bindings exist for Rust, Python, JavaScript, Ruby, and Lua, and FastLZ is available through vcpkg. Binding outputs may add length prefixes or expose different level arguments, so verify a binding's byte format against raw reference blocks before assuming interchangeability.
 
-## Build and usage
+</details>
 
-### Install dependencies by distribution
+## Install (as package)
 
-FastLZ and its `6pack`/`6unpack` example tools are built from source (below). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
+<details>
+<summary>Show Install (as package)</summary>
+
+FastLZ and its `6pack`/`6unpack` example tools are built from source (Build section). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
 
 **Arch / CachyOS**
 
@@ -89,6 +92,30 @@ APT:
 sudo apt update && sudo apt install build-essential git
 ```
 
+</details>
+
+## Build
+
+<details>
+<summary>Show Build</summary>
+
+### `6pack` / `6unpack` example tools
+
+```bash
+git clone https://github.com/ariya/FastLZ.git
+cd FastLZ
+make -C examples CC=gcc
+```
+
+This builds `examples/6pack` and `examples/6unpack`.
+
+</details>
+
+## Usage
+
+<details>
+<summary>Show Usage</summary>
+
 ### Library
 
 Drop `fastlz.c` and `fastlz.h` into your project; there is no build system to run. The core API:
@@ -101,14 +128,6 @@ int fastlz_decompress(const void* input, int length, void* output, int maxout);
 Remember to store the original length (and ideally a checksum) in your own container: the raw block does not carry either.
 
 ### `6pack` / `6unpack` example tools
-
-```bash
-git clone https://github.com/ariya/FastLZ.git
-cd FastLZ
-make -C examples CC=gcc
-```
-
-This builds `examples/6pack` and `examples/6unpack`.
 
 ```bash
 # Compress, level 1 (faster) or level 2 (better ratio)
@@ -126,7 +145,12 @@ cmp ./sample.bin ./out/sample.bin
 
 **Warning:** `6unpack` takes only the archive filename and extracts under the stored name. Run it in a scratch/output directory, especially for archives you did not create yourself, so it cannot overwrite files in your working directory.
 
+</details>
+
 ## TAR workflow
+
+<details>
+<summary>Show TAR workflow</summary>
 
 A raw FastLZ block stores no filenames, original size, or checksum, so for a directory, archive with TAR first and compress the `.tar` file with the `6pack` example container, like the MozLZ4 workflow:
 
@@ -144,17 +168,26 @@ tar xf ./out/archive.tar
 
 Remember that `.6pk` is the example container, not a raw `.fastlz` block; anyone receiving the file needs `6unpack` or a compatible decoder. Verify the decompressed `.tar` (for example with `tar tf ./out/archive.tar`) before deleting intermediates.
 
-## Compatibility
+</details>
+
+## Notes & info
+
+<details>
+<summary>Show Notes & info</summary>
+
+### Compatibility
 
 - Level 1 and level 2 raw blocks are both decoded by the reference `fastlz_decompress()`.
 - Raw blocks, `6pack` archives, Netty `FLZ` frames, and length-prefixed binding outputs are different containers. Do not conflate them.
 - FastLZ is not LZ4, LZF, Snappy, or zlib, despite the similar byte-aligned LZ77 design. Blocks are not interchangeable. See [Snappy / .sz](../snappy/README.md) for the closest relative in this section.
 - Embedded copies in games and engines may use modified block splitting or application headers; always check the containing format first. FastYZ, the Yaz0 tool in [Yaz0 / SZS](../yaz0/README.md), is adapted from FastLZ's strategy but produces Yaz0, not FastLZ blocks.
 
-## Notes and limitations
+### Notes and limitations
 
 - **No archive features in raw form:** no filenames, timestamps, permissions, or multiple files; no integrity check or original-size field either. Use an outer container/checksum if those matter.
 - **Tiny inputs need care:** the reference compressor API requires at least 16 input bytes; smaller data needs special handling or a wrapper that stores it raw.
 - **Ratio is traded for speed:** upstream's enwik8 illustration puts FastLZ at 54.2% of original size versus 42.3% for zlib `-1` and 36.5% for zlib `-9`, while being much faster. Do not use it on already-compressed data such as images or video.
 - **`6pack` is an example, not a standard:** do not promise broad third-party support for `.6pk` files.
 - **Tested example:** `6pack`/`6unpack` built with GCC on Ubuntu 24.04 round-tripped a 120,120-byte sample at level 2 (verified with `cmp`); the archive started with the documented `89 36 50 4B 0D 0A 1A 0A` magic.
+
+</details>
