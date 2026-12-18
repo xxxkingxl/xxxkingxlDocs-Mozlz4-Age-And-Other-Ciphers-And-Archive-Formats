@@ -2,19 +2,10 @@
 
 Yaz0 is Nintendo's LZ77-family compression format, used from the Nintendo 64 era through GameCube, Wii, 3DS, Wii U, and Switch-era games. It is a single compressed stream, not an archive: it stores no filenames, timestamps, or directory structure. When a `.szs` file contains an archive, that archive (for example a Wii U8 archive) is the *payload* inside the Yaz0 stream.
 
-## Contents
-
-- [Format structure](#format-structure)
-- [Identification and the `.szs` ambiguity](#identification-and-the-szs-ambiguity)
-- [Tools](#tools)
-- [Build and usage](#build-and-usage)
-- [TAR workflow](#tar-workflow)
-- [What byte-exact encoding means](#what-byte-exact-encoding-means)
-- [TAR workflow](#tar-workflow)
-- [Compatibility](#compatibility)
-- [Notes and limitations](#notes-and-limitations)
-
 ## Format structure
+
+<details>
+<summary>Show Format structure</summary>
 
 Yaz0 starts with a 16-byte header. Header fields are big-endian in canonical Nintendo data.
 
@@ -39,7 +30,14 @@ Back-references copy from already-produced output. Distance is 1–4096 bytes, s
 
 Copies may overlap the destination, so a distance-1 match repeats the previous byte. Decoding stops when the header's decompressed size has been produced. There is no checksum and no compressed-size field, so trailing padding or container data after the stream is the caller's responsibility.
 
-## Identification and the `.szs` ambiguity
+</details>
+
+## Identification & tools
+
+<details>
+<summary>Show Identification & tools</summary>
+
+### Identification and the `.szs` ambiguity
 
 Do not assume every `.szs` file contains Yaz0-compressed data. Identify the actual structure before selecting a decoder:
 
@@ -50,7 +48,7 @@ Do not assume every `.szs` file contains Yaz0-compressed data. Identify the actu
 
 The `.yaz0` extension is a much stronger hint than `.szs`, but the header check is still the real test.
 
-## Tools
+### Tools
 
 FastYZ and TrueYZ are two versions of the same Yaz0 tooling by the same author, with different goals:
 
@@ -60,73 +58,14 @@ FastYZ and TrueYZ are two versions of the same Yaz0 tooling by the same author, 
 Both produce Yaz0 streams that decompress to exactly the same data. The difference is in the compressed bytes themselves: TrueYZ matches the original encoder's choices, FastYZ makes faster, usually larger ones.
 - [AuroraLib.Compression](https://github.com/Venomalia/AuroraLib.Compression) — managed C# library with an `auracomp` command-line tool; supports Yaz0/Yaz1 and big- and little-endian variants.
 
-## Build and usage
+</details>
 
-### FastYZ
+## Install (as package)
 
-The library is just `fastyz.c` and `fastyz.h` dropped into a project. The CLI builds with [premake5](https://premake.github.io/):
+<details>
+<summary>Show Install (as package)</summary>
 
-```bash
-git clone https://github.com/aboood40091/FastYZ.git
-cd FastYZ
-premake5 gmake
-make -C build config=Release_x64
-```
-
-The executable lands in `bin/Release/x64` for that configuration. A plain compiler invocation also works, since the CLI is two C files:
-
-```bash
-gcc -O2 -o fastyz fastyz.c fastyz_cli.c
-```
-
-Usage:
-
-```bash
-# Compress (creates ./file.bin.yaz0)
-fastyz ./file.bin
-
-# Compress with explicit mode and output name
-fastyz -c ./file.bin -o ./output.szs
-
-# Decompress (creates ./file, removing the .yaz0 extension)
-fastyz ./file.yaz0
-
-# Decompress with explicit mode and output name
-fastyz -d ./file.szs -o ./raw.bin
-
-# Overwrite an existing output file
-fastyz -f ./file.bin
-```
-
-Options are `-c` (force compression), `-d` (force decompression), `-o <file>`, `-f`/`--force`, `-h`/`--help`, and `-v`/`--version`. Without `-c`/`-d`, the mode is auto-detected from the `.yaz0`/`.szs`/`.carc` extension or the `Yaz0` magic; for ambiguous files, pass the mode explicitly. The tool refuses to overwrite an existing output without `-f`, refuses to write output over its own input, and removes a partially written output if the write fails.
-
-### TrueYZ
-
-Build the same way as FastYZ (premake5, then `make -C build config=Release_x64`):
-
-```bash
-git clone https://github.com/aboood40091/TrueYZ.git
-cd TrueYZ
-premake5 gmake
-make -C build config=Release_x64
-```
-
-```bash
-# Compress (creates ./file.bin.yaz0)
-trueyz ./file.bin
-
-# Compress with a custom output name
-trueyz ./file.bin -o ./output.szs
-
-# Store alignment hint 32 in the Yaz0 header
-trueyz -a 32 ./file.bin
-```
-
-Options are `-o <file>`, `-a <n>` (alignment hint), `-f`/`--force`, `-h`/`--help`, and `-v`/`--version`.
-
-### Install dependencies by distribution
-
-FastYZ/TrueYZ themselves are built from source (above). These cover that build, plus the .NET runtime for the `auracomp` alternative (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). Strip `premake` if you use the plain GCC build, and strip the .NET runtime if you do not use `auracomp`. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
+FastYZ/TrueYZ themselves are built from source (Build section). These cover that build, plus the .NET runtime for the `auracomp` alternative (matching the build you downloaded: `auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). Strip `premake` if you use the plain GCC build, and strip the .NET runtime if you do not use `auracomp`. CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first. One combined command per distribution; strip out anything you already have or do not need (`--needed` also makes pacman skip up-to-date installed packages).
 
 **Arch / CachyOS**
 
@@ -154,9 +93,89 @@ sudo apt update && sudo apt install build-essential git dotnet-runtime-10.0
 
 Ubuntu has no `premake5` package; use the plain GCC build above, or download a premake5 binary. Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
 
-### AuroraLib.Compression (`auracomp`)
+</details>
+
+## Build
+
+<details>
+<summary>Show Build</summary>
+
+### FastYZ
+
+The library is just `fastyz.c` and `fastyz.h` dropped into a project. The CLI builds with [premake5](https://premake.github.io/):
+
+```bash
+git clone https://github.com/aboood40091/FastYZ.git
+cd FastYZ
+premake5 gmake
+make -C build config=Release_x64
+```
+
+The executable lands in `bin/Release/x64` for that configuration. A plain compiler invocation also works, since the CLI is two C files:
+
+```bash
+gcc -O2 -o fastyz fastyz.c fastyz_cli.c
+```
+
+### TrueYZ
+
+Build the same way as FastYZ (premake5, then `make -C build config=Release_x64`):
+
+```bash
+git clone https://github.com/aboood40091/TrueYZ.git
+cd TrueYZ
+premake5 gmake
+make -C build config=Release_x64
+```
+
+### AuroraLib.Compression (`auracomp`) — alternative
 
 Download a cross-platform `auracomp` build from the [releases page](https://github.com/Venomalia/AuroraLib.Compression/releases) and install the matching .NET runtime (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`; the `net472` build is Windows-only).
+
+</details>
+
+## Usage
+
+<details>
+<summary>Show Usage</summary>
+
+### FastYZ
+
+```bash
+# Compress (creates ./file.bin.yaz0)
+fastyz ./file.bin
+
+# Compress with explicit mode and output name
+fastyz -c ./file.bin -o ./output.szs
+
+# Decompress (creates ./file, removing the .yaz0 extension)
+fastyz ./file.yaz0
+
+# Decompress with explicit mode and output name
+fastyz -d ./file.szs -o ./raw.bin
+
+# Overwrite an existing output file
+fastyz -f ./file.bin
+```
+
+Options are `-c` (force compression), `-d` (force decompression), `-o <file>`, `-f`/`--force`, `-h`/`--help`, and `-v`/`--version`. Without `-c`/`-d`, the mode is auto-detected from the `.yaz0`/`.szs`/`.carc` extension or the `Yaz0` magic; for ambiguous files, pass the mode explicitly. The tool refuses to overwrite an existing output without `-f`, refuses to write output over its own input, and removes a partially written output if the write fails.
+
+### TrueYZ
+
+```bash
+# Compress (creates ./file.bin.yaz0)
+trueyz ./file.bin
+
+# Compress with a custom output name
+trueyz ./file.bin -o ./output.szs
+
+# Store alignment hint 32 in the Yaz0 header
+trueyz -a 32 ./file.bin
+```
+
+Options are `-o <file>`, `-a <n>` (alignment hint), `-f`/`--force`, `-h`/`--help`, and `-v`/`--version`.
+
+### AuroraLib.Compression (`auracomp`) — alternative
 
 ```bash
 # Decompress (format auto-detection)
@@ -169,7 +188,12 @@ auracomp -c -in "./input.bin" -out "./output.szs" -algo "Yaz0" -endian "Big"
 auracomp -mime -in "./input.szs"
 ```
 
+</details>
+
 ## TAR workflow
+
+<details>
+<summary>Show TAR workflow</summary>
 
 Yaz0 compresses a single stream and stores no filenames, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
 
@@ -185,7 +209,14 @@ tar xf ./archive.tar
 
 Use `trueyz ./archive.tar -o ./archive.tar.szs` instead of FastYZ when the compressed bytes must match Nintendo's original encoder. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting the `.szs` or the intermediate archive.
 
-## What byte-exact encoding means
+</details>
+
+## Notes & info
+
+<details>
+<summary>Show Notes & info</summary>
+
+### What byte-exact encoding means
 
 Any conforming Yaz0 encoder produces a stream every Yaz0 decoder accepts, but encoders choose different literals, match lengths, and distances, so the compressed bytes differ for the same input. FastYZ output is valid Yaz0, just usually larger and byte-different from Nintendo's.
 
@@ -193,7 +224,7 @@ TrueYZ makes the stronger claim: it reproduces Nintendo EAD/EPD's in-house Yaz0 
 
 The trade-off is speed. On the TrueYZ project's own benchmark (40 representative *New Super Mario Bros. U* archives), TrueYZ reached a 26.66% ratio at about 32 MB/s, while FastYZ reached 35.82% at about 572 MB/s. Use FastYZ for bulk or build-system compression, TrueYZ when exact bytes matter.
 
-## Compatibility
+### Compatibility
 
 - **Yaz1:** identical payload algorithm, different magic (`Yaz1`, used for Nintendo 64DD data). Support depends on whether the decoder checks the magic strictly.
 - **Yay0 and MIO0:** related Nintendo formats, but they separate flag, copy, and literal data into sections and use different headers and match encoding. Not interchangeable with Yaz0. See [MIO0](../mio0/README.md).
@@ -201,9 +232,11 @@ The trade-off is speed. On the TrueYZ project's own benchmark (40 representative
 - **Little-endian variants:** some tools can read/write Yaz0 with little-endian header fields. Canonical Nintendo data is big-endian; only use little-endian when the target format is known to need it.
 - **Archive-aware tools:** Wiimm's `wszst` understands SZS archives (U8 and friends) and can normalize or create archives, so it is not a pure raw-stream codec like FastYZ. Use it when you want archive handling, not as a drop-in replacement for arbitrary binary data.
 
-## Notes and limitations
+### Notes and limitations
 
 - **No integrity check:** there is no checksum. Verify round trips yourself, for example `cmp` the decompressed output against the original before deleting intermediates.
 - **Size limits:** maximum copy distance is 4096 bytes and maximum match length is 273 bytes, which caps the ratio on data with long-range repeats.
 - **Header fields can matter:** generic decoders ignore the alignment/reserved fields, but specific game loaders may not. When recompressing for a game, preserve the original alignment hint (TrueYZ `-a`).
 - **Tested example:** FastYZ v1.1.0 built with GCC on Ubuntu 24.04 round-tripped a 120,120-byte sample (`fastyz -c` then `fastyz -d`, verified with `cmp`); the output started with the `Yaz0` magic and a big-endian decompressed size, as documented above.
+
+</details>
