@@ -8,6 +8,7 @@ aPLib is Jørgen Ibsen's pure-LZ compression library, based on the algorithm fro
 - [Identification](#identification)
 - [Tools](#tools)
 - [Build and usage](#build-and-usage)
+- [TAR workflow](#tar-workflow)
 - [Compatibility](#compatibility)
 - [Notes and limitations](#notes-and-limitations)
 
@@ -110,6 +111,22 @@ with open("./sample.bin.aplib", "rb") as f:
 data = aplib.decompress(packed)                  # raw or AP32, auto-detected
 data = aplib.decompress(packed, headered=False)  # force raw interpretation
 ```
+
+## TAR workflow
+
+aPLib compresses a single stream and stores no filenames, so for a directory, archive with TAR first and compress the `.tar` file, like the MozLZ4 workflow:
+
+```bash
+# Archive a directory, then compress the archive
+tar cf ./archive.tar ./dir/
+./apultra -c ./archive.tar ./archive.tar.aplib
+
+# Decompress, then extract
+./apultra -d ./archive.tar.aplib ./archive.tar
+tar xf ./archive.tar
+```
+
+apultra writes a raw headerless stream, so the file carries no original size or checksum; the `.tar` inside is what restores names and structure. Verify the decompressed `.tar` (for example with `tar tf ./archive.tar`) before deleting intermediates.
 
 ## Compatibility
 
