@@ -61,20 +61,58 @@ The `.lz11` extension (and the generic `.lz` some tools use) is a hint, not proo
 
 ### Install dependencies by distribution
 
-The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). On CachyOS, check `pacman` first — its repositories carry many packages that vanilla Arch leaves to the AUR.
+The `auracomp` tool itself is a release download (below); these install its .NET runtime, matching the build you downloaded (`auracomp_net10`, `auracomp_net8`, or `auracomp_net6`). CachyOS may already have most packages you need in its repositories, unlike vanilla Arch, so check `pacman` first.
 
+**Arch / CachyOS**
+
+Pacman:
 ```bash
-sudo pacman -S dotnet-runtime-10.0   # Arch / CachyOS (dotnet-runtime-8.0 also available)
-sudo dnf install dotnet-runtime-10.0 # Fedora 44
-sudo apt update && sudo apt install dotnet-runtime-10.0 # Ubuntu (dotnet-runtime-8.0 on older releases)
+sudo pacman -S dotnet-runtime-10.0
 ```
+
+AUR:
+Not needed: `dotnet-runtime-10.0` (and `dotnet-runtime-8.0`) are in the official Arch/CachyOS repositories, and `auracomp` has no AUR package.
+
+**Fedora 44**
+
+DNF:
+```bash
+sudo dnf install dotnet-runtime-10.0
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt update && sudo apt install dotnet-runtime-10.0
+```
+
+Use `dotnet-runtime-8.0` instead on older Ubuntu releases or for an `auracomp_net8` build.
 
 For the nlzss11 Python library:
 
+**Arch / CachyOS**
+
+Pacman:
 ```bash
-sudo pacman -S python python-pip     # Arch / CachyOS
-sudo dnf install python3 python3-pip # Fedora 44
-sudo apt install python3 python3-venv python3-pip # Ubuntu
+sudo pacman -S python python-pip
+```
+
+AUR:
+Not needed: `python` and `python-pip` are in the official Arch/CachyOS repositories.
+
+**Fedora 44**
+
+DNF:
+```bash
+sudo dnf install python3 python3-pip
+```
+
+**Ubuntu**
+
+APT:
+```bash
+sudo apt install python3 python3-venv python3-pip
 ```
 
 ### AuroraLib.Compression (`auracomp`)
