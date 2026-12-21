@@ -21,17 +21,17 @@ Install `age` and make sure the `age` and `age-keygen` commands are available in
 Generate a private key:
 
 ```bash
-age-keygen -o ./.ageprivkey
+age-keygen -o ./.privkey
 ```
 
 Derive and save its matching public key:
 
 ```bash
-age-keygen -y ./.ageprivkey -o ./.agepubkey
+age-keygen -o ./.pubkey -y ./.privkey
 ```
 
-- `.ageprivkey` is your **private identity**. Keep it secret and make a secure backup.
-- `.agepubkey` contains your **public recipient key**. It can be shared with people or devices that need to encrypt files for you.
+- `.privkey` or `.ageprivkey` is your **private identity**. Keep it secret and make a secure backup.
+- `.pubkey` or `.agepubkey` contains your **public recipient key**. It can be shared with people or devices that need to encrypt files for you.
 
 Anyone with the public key can encrypt data for its owner. Only someone with the matching private key can decrypt it.
 
