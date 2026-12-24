@@ -25,13 +25,15 @@ Install `age` and make sure the `age` and `age-keygen` commands are available in
 
 Generate a private key, then derive and save its matching public key:
 
+Naming used here is `.privkey` (private) and `.pubkey` (public); the alternative longer forms `.ageprivkey` and `.agepubkey` mean the same.
+
 ```bash
-age-keygen -o key.txt
-age-keygen -y key.txt > recipient.txt
+age-keygen -o key.privkey
+age-keygen -y key.privkey > key.pubkey
 ```
 
-- `key.txt` contains your private/secret identity. Keep it here/private, keep it secret, make a secure backup, and never send it to anyone.
-- `recipient.txt` contains your public key (starting with `age1...`). That public key is what you send to the other person so they can encrypt files for you.
+- `key.privkey` contains your private/secret identity. Keep it here/private, keep it secret, make a secure backup, and never send it to anyone.
+- `key.pubkey` contains your public key (starting with `age1...`). That public key is what you send to the other person so they can encrypt files for you.
 
 </details>
 
@@ -44,7 +46,7 @@ The default method is to encrypt **to the receiver's public key**:
 
 ```bash
 age -r age1... -o ./file.age ./file
-age -R recipient.txt -o ./file.age ./file
+age -R key.pubkey -o ./file.age ./file
 ```
 
 - If someone sent you their public key, encrypt the file for that public key and send them the `.age` file. Only their matching private key can decrypt it.
@@ -61,7 +63,7 @@ age -R recipient.txt -o ./file.age ./file
 <summary>Show Decrypt with a key</summary>
 
 ```bash
-age -d -i key.txt -o ./file ./file.age
+age -d -i key.privkey -o ./file ./file.age
 ```
 
 - This depends on how the file was encrypted: a file encrypted to your public key is decrypted with your matching private key file.
@@ -100,15 +102,15 @@ Share the passphrase through a different channel than the file itself.
 <summary>Show Quantum-safe examples (-pq)</summary>
 
 ```bash
-age-keygen -pq -o pq-key.txt
-age-keygen -y pq-key.txt > pq-recipient.txt
-age -R pq-recipient.txt -o ./file.age ./file
-age -d -i pq-key.txt -o ./file ./file.age
+age-keygen -pq -o pq-key.privkey
+age-keygen -y pq-key.privkey > pq-key.pubkey
+age -R pq-key.pubkey -o ./file.age ./file
+age -d -i pq-key.privkey -o ./file ./file.age
 ```
 
 - These are hybrid post-quantum keys and need age v1.3.0 or newer (on older versions, use `age-plugin-pq`).
 - The public recipient starts with `age1pq1...` and is about 2000 characters long, so prefer using the recipient file over pasting it.
-- The private identity starts with `AGE-SECRET-KEY-PQ-1...`; keep `pq-key.txt` private and never send it.
+- The private identity starts with `AGE-SECRET-KEY-PQ-1...`; keep `pq-key.privkey` private and never send it.
 - Do not mix post-quantum and classic recipients in one file.
 - If `-pq` is rejected, check `age-keygen --help` and `age --version`.
 
