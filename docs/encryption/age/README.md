@@ -94,6 +94,27 @@ age -d -o ./file ./file.age
 
 Share the passphrase through a different channel than the file itself.
 
+#### Password from file (batchpass)
+
+<details>
+<summary>Show Password from file (batchpass)</summary>
+
+Plain `age -p` is interactive only; age has no built-in password-file flag.
+
+With `age-plugin-batchpass` installed in your `PATH`, you can read the passphrase from a file via a file descriptor:
+
+```bash
+AGE_PASSPHRASE_FD=3 age -e -j batchpass -o ./file.age ./file 3< ./password.pass
+AGE_PASSPHRASE_FD=3 age -d -j batchpass -o ./file ./file.age 3< ./password.pass
+```
+
+- A trailing newline in the password file is stripped.
+- Keep the password file private (`chmod 600`) and do not commit it.
+- An alternative `AGE_PASSPHRASE` environment variable exists, but it can leak via shell history and the process environment, so prefer the file descriptor.
+- Upstream recommends native key files instead for scripting where possible.
+
+</details>
+
 </details>
 
 ### Quantum-safe examples (-pq)
