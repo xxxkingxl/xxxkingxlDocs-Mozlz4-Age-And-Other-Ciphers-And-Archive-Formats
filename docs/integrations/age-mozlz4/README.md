@@ -4,7 +4,12 @@ A guide to combining TAR archiving, Mozilla LZ4 (MozLZ4) compression, and [`age`
 
 This document focuses on the combined workflow. For the individual tools, see the [age guide](../../encryption/age/README.md) and the [MozLZ4 guide](../../compression-formats/mozlz4/README.md).
 
-## How the pipeline works
+## Overview & tools
+
+<details>
+<summary>Show Overview & tools</summary>
+
+### How the pipeline works
 
 The tools are chained in this order:
 
@@ -16,7 +21,7 @@ On extraction, the order is reversed: decrypt, decompress, then extract.
 
 Compressing before encryption is important because encrypted data generally does not compress effectively.
 
-## Requirements
+### Requirements
 
 - `tar`
 - A `mozlz4` build that supports standard input and standard output using `-`
@@ -32,7 +37,14 @@ The compression option differs between the x64 and ARM64 MozLZ4 builds used in t
 
 Check the help output for your exact build. In particular, verify its handling of standard input/output before relying on a long pipeline.
 
-## Prepare age keys
+</details>
+
+## Usage
+
+<details>
+<summary>Show Usage</summary>
+
+### Prepare age keys
 
 If you do not already have an age identity and recipient key, create them:
 
@@ -46,7 +58,7 @@ age-keygen -y ./.ageprivkey -o ./.agepubkey
 
 See the [age guide](../../encryption/age/README.md) for passphrase encryption and further key-management details.
 
-## Enable pipeline error reporting
+### Enable pipeline error reporting
 
 In Bash, run this once before using the pipelines:
 
@@ -56,15 +68,15 @@ set -o pipefail
 
 This causes a pipeline to report a failure if an earlier command fails, rather than reporting only the exit status of the final command.
 
-## Create an encrypted archive
+### Create an encrypted archive
 
-### x64 MozLZ4 build
+#### x64 MozLZ4 build
 
 ```bash
 tar -cf - ./dir/ ./file.ext | mozlz4 -z - - | age -R ./.agepubkey -o ./archive.tar.mozlz4.age
 ```
 
-### ARM64 MozLZ4 build
+#### ARM64 MozLZ4 build
 
 ```bash
 tar -cf - ./dir/ ./file.ext | mozlz4 -c - - | age -R ./.agepubkey -o ./archive.tar.mozlz4.age
@@ -72,7 +84,7 @@ tar -cf - ./dir/ ./file.ext | mozlz4 -c - - | age -R ./.agepubkey -o ./archive.t
 
 The pipeline writes the encrypted result to `archive.tar.mozlz4.age` without creating an intermediate TAR or unencrypted MozLZ4 file.
 
-## Decrypt, decompress, and extract
+### Decrypt, decompress, and extract
 
 To extract into the current directory:
 
@@ -88,7 +100,14 @@ age -d -i ./.ageprivkey ./archive.tar.mozlz4.age | mozlz4 -x - - | tar -xf - -C 
 
 Create the destination directory first if it does not exist. The `-C` option belongs to TAR; it selects the directory where the archive is extracted.
 
-## Security and operational notes
+</details>
+
+## Notes & info
+
+<details>
+<summary>Show Notes & info</summary>
+
+### Security and operational notes
 
 - Protect `.ageprivkey`. Anyone who obtains the private identity may be able to decrypt archives encrypted for its matching public key.
 - Do not lose the private key. Data encrypted for that identity cannot be recovered without it.
@@ -96,3 +115,6 @@ Create the destination directory first if it does not exist. The `-C` option bel
 - Keep the order as TAR → MozLZ4 → age when creating an archive, and age → MozLZ4 → TAR when extracting.
 - Test the exact MozLZ4 binary and its stdin/stdout arguments with a small archive before using the pipeline for important data.
 - The filename extension is descriptive. `.tar.mozlz4.age` indicates the intended sequence of formats, but the extension itself does not validate the contents.
+
+
+</details>
