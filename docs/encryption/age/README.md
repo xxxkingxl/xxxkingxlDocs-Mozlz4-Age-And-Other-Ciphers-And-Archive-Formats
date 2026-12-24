@@ -18,56 +18,100 @@ Install `age` and make sure the `age` and `age-keygen` commands are available in
 <details>
 <summary>Show Usage</summary>
 
-### Create an age key pair
+### Create a key pair
 
-Generate a private key:
+<details>
+<summary>Show Create a key pair</summary>
 
-```bash
-age-keygen -o ./.privkey
-```
-
-Derive and save its matching public key:
+Generate a private key, then derive and save its matching public key:
 
 ```bash
-age-keygen -o ./.pubkey -y ./.privkey
+age-keygen -o key.txt
+age-keygen -y key.txt > recipient.txt
 ```
 
-- `.privkey` or `.ageprivkey` is your **private identity**. Keep it secret and make a secure backup.
-- `.pubkey` or `.agepubkey` contains your **public recipient key**. It can be shared with people or devices that need to encrypt files for you.
+- `key.txt` contains your private/secret identity. Keep it here/private, keep it secret, make a secure backup, and never send it to anyone.
+- `recipient.txt` contains your public key (starting with `age1...`). That public key is what you send to the other person so they can encrypt files for you.
 
-Anyone with the public key can encrypt data for its owner. Only someone with the matching private key can decrypt it.
+</details>
 
-### Encrypt and decrypt a file
+### Encrypt with a key
 
-### Encrypt with a public-key file
+<details>
+<summary>Show Encrypt with a key</summary>
+
+The default method is to encrypt **to the receiver's public key**:
 
 ```bash
-age -R ./.agepubkey -o ./file.ext.age ./file.ext
+age -r age1... -o ./file.age ./file
+age -R recipient.txt -o ./file.age ./file
 ```
 
-### Decrypt with the matching private key
+- If someone sent you their public key, encrypt the file for that public key and send them the `.age` file. Only their matching private key can decrypt it.
+- If you want to encrypt a file for yourself, use your own public key.
+- Your private key is **not** used to encrypt or sign in age, so age does not prove who sent or encrypted the file.
+- To encrypt for multiple recipients, repeat `-r` for each recipient public key.
+
+</details>
+
+### Decrypt with a key
+
+<details>
+<summary>Show Decrypt with a key</summary>
 
 ```bash
-age -d -i ./.ageprivkey -o ./file.ext ./file.ext.age
+age -d -i key.txt -o ./file ./file.age
 ```
 
-### Use passphrase encryption
+- This depends on how the file was encrypted: a file encrypted to your public key is decrypted with your matching private key file.
+- A file you encrypted to someone else's public key can only be decrypted by them, with their private key. You cannot decrypt it with your private key or your public key.
+- A public key alone can never decrypt anything.
+- Multiple identity files can be given by repeating `-i`.
 
-`age` can encrypt a file using an interactively entered passphrase.
+</details>
 
-### Encrypt
+### Password encryption & decryption
+
+<details>
+<summary>Show Password encryption & decryption</summary>
+
+`age` can encrypt a file using an interactively entered passphrase. No key pair is needed.
+
+Encrypt (prompts for a passphrase):
 
 ```bash
-age -p -o ./file.ext.age ./file.ext
+age -p -o ./file.age ./file
 ```
 
-### Decrypt
+Decrypt (prompts for the passphrase):
 
 ```bash
-age -d -o ./file.ext ./file.ext.age
+age -d -o ./file ./file.age
 ```
 
-The decryption command prompts for the passphrase when the encrypted file uses passphrase encryption.
+Share the passphrase through a different channel than the file itself.
+
+</details>
+
+### Quantum-safe examples (-pq)
+
+<details>
+<summary>Show Quantum-safe examples (-pq)</summary>
+
+```bash
+age-keygen -pq -o pq-key.txt
+age-keygen -y pq-key.txt > pq-recipient.txt
+age -R pq-recipient.txt -o ./file.age ./file
+age -d -i pq-key.txt -o ./file ./file.age
+```
+
+- These are hybrid post-quantum keys and need age v1.3.0 or newer (on older versions, use `age-plugin-pq`).
+- The public recipient starts with `age1pq1...` and is about 2000 characters long, so prefer using the recipient file over pasting it.
+- The private identity starts with `AGE-SECRET-KEY-PQ-1...`; keep `pq-key.txt` private and never send it.
+- Do not mix post-quantum and classic recipients in one file.
+- If `-pq` is rejected, check `age-keygen --help` and `age --version`.
+
+</details>
 
 </details>
 
