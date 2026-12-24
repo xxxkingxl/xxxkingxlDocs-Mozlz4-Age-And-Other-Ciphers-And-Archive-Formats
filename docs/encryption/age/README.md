@@ -203,8 +203,8 @@ age-keygen [flags]
 
 | Argument | Meaning |
 |---|---|
-| `-r RECIPIENT` | Encrypt for the specified public-key recipient. |
-| `-R FILE` | Read public-key recipients from a file. |
+| `-r age1...` | Encrypt to a public key pasted directly in the command; repeat `-r` for multiple recipients. |
+| `-R key.pubkey` | Encrypt to public key(s) read from a file, one recipient per line; `#` lines are comments. Better for saved/multiple recipients and quantum-safe `age1pq1...` keys. |
 | `-p` | Encrypt using an interactively entered passphrase. |
 | `-o FILE` | Write the encrypted output to a file. |
 
