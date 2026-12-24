@@ -50,6 +50,7 @@ age -R recipient.txt -o ./file.age ./file
 - If someone sent you their public key, encrypt the file for that public key and send them the `.age` file. Only their matching private key can decrypt it.
 - If you want to encrypt a file for yourself, use your own public key.
 - Your private key is **not** used to encrypt or sign in age, so age does not prove who sent or encrypted the file.
+- age does **not** work the other way around: you do not encrypt with the private key for decryption with the public key. Encrypting with a private key so anyone with the public key can open/verify it is signing, not encryption, and age has no signing mode; use a signature tool (e.g. minisign/signify) if sender authentication is needed. In age: the public key encrypts, the matching private key decrypts.
 - To encrypt for multiple recipients, repeat `-r` for each recipient public key.
 
 </details>
