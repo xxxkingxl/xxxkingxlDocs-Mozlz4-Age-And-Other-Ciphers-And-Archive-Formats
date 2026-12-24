@@ -101,18 +101,46 @@ Share the passphrase through a different channel than the file itself.
 <details>
 <summary>Show Quantum-safe examples (-pq)</summary>
 
+#### Quantum-safe keygen
+
+<details>
+<summary>Show Quantum-safe keygen</summary>
+
 ```bash
 age-keygen -pq -o pq-key.privkey
 age-keygen -y pq-key.privkey > pq-key.pubkey
-age -R pq-key.pubkey -o ./file.age ./file
-age -d -i pq-key.privkey -o ./file ./file.age
 ```
 
 - These are hybrid post-quantum keys and need age v1.3.0 or newer (on older versions, use `age-plugin-pq`).
-- The public recipient starts with `age1pq1...` and is about 2000 characters long, so prefer using the recipient file over pasting it.
+- The public recipient starts with `age1pq1...` and is about 2000 characters long, so prefer using the pubkey file over pasting it.
 - The private identity starts with `AGE-SECRET-KEY-PQ-1...`; keep `pq-key.privkey` private and never send it.
-- Do not mix post-quantum and classic recipients in one file.
 - If `-pq` is rejected, check `age-keygen --help` and `age --version`.
+
+</details>
+
+#### Quantum-safe encrypt
+
+<details>
+<summary>Show Quantum-safe encrypt</summary>
+
+```bash
+age -R pq-key.pubkey -o ./file.age ./file
+```
+
+- Do not mix post-quantum and classic recipients in one file.
+
+</details>
+
+#### Quantum-safe decrypt
+
+<details>
+<summary>Show Quantum-safe decrypt</summary>
+
+```bash
+age -d -i pq-key.privkey -o ./file ./file.age
+```
+
+</details>
 
 </details>
 
