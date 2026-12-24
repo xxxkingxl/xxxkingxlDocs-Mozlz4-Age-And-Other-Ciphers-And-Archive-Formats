@@ -2,21 +2,23 @@
 
 A practical guide to encrypting and decrypting files with [`age`](https://age-encryption.org/).
 
-## Contents
+## Overview & tools
 
-- [Requirements](#requirements)
-- [Create an age key pair](#create-an-age-key-pair)
-- [Encrypt and decrypt a file](#encrypt-and-decrypt-a-file)
-- [Use passphrase encryption](#use-passphrase-encryption)
-- [Security and usage notes](#security-and-usage-notes)
-- [Quick CLI reference](#quick-cli-reference)
-- [Related integration guide](#related-integration-guide)
+<details>
+<summary>Show Overview & tools</summary>
 
-## Requirements
+### Requirements
 
 Install `age` and make sure the `age` and `age-keygen` commands are available in your shell.
 
-## Create an age key pair
+</details>
+
+## Usage
+
+<details>
+<summary>Show Usage</summary>
+
+### Create an age key pair
 
 Generate a private key:
 
@@ -35,7 +37,7 @@ age-keygen -o ./.pubkey -y ./.privkey
 
 Anyone with the public key can encrypt data for its owner. Only someone with the matching private key can decrypt it.
 
-## Encrypt and decrypt a file
+### Encrypt and decrypt a file
 
 ### Encrypt with a public-key file
 
@@ -49,7 +51,7 @@ age -R ./.agepubkey -o ./file.ext.age ./file.ext
 age -d -i ./.ageprivkey -o ./file.ext ./file.ext.age
 ```
 
-## Use passphrase encryption
+### Use passphrase encryption
 
 `age` can encrypt a file using an interactively entered passphrase.
 
@@ -67,7 +69,14 @@ age -d -o ./file.ext ./file.ext.age
 
 The decryption command prompts for the passphrase when the encrypted file uses passphrase encryption.
 
-## Security and usage notes
+</details>
+
+## Notes & info
+
+<details>
+<summary>Show Notes & info</summary>
+
+### Security and usage notes
 
 - **Protect your private key.** Anyone who obtains it may be able to decrypt files encrypted for that key. Keep it secret and maintain a secure backup.
 - **Do not lose your private key or passphrase.** Data encrypted only for that key or passphrase cannot be recovered without it.
@@ -75,7 +84,7 @@ The decryption command prompts for the passphrase when the encrypted file uses p
 - **File extensions are conventions.** `.age` is the conventional suffix; the suffix itself does not determine or validate the file contents.
 - **Use a separate integration guide for pipelines.** For TAR + MozLZ4 compression followed by age encryption, see the [TAR + MozLZ4 + age integration guide](../../integrations/age-mozlz4/README.md).
 
-## Quick CLI reference
+### Quick CLI reference
 
 ### General syntax
 
@@ -86,7 +95,7 @@ age-keygen [flags]
 
 `age` reads from the named input file, or from standard input when no input file is supplied. Use `-o` to select an output file; otherwise, output is written to standard output.
 
-### Key management
+#### Key management
 
 | Command / argument | Meaning |
 |---|---|
@@ -94,7 +103,7 @@ age-keygen [flags]
 | `age-keygen -y FILE` | Derive and print the public key matching a private identity. |
 | `age-keygen -y FILE -o OUTPUT` | Save the matching public key to a file. |
 
-### Encryption
+#### Encryption
 
 | Argument | Meaning |
 |---|---|
@@ -110,7 +119,7 @@ age -R ./.agepubkey -o ./file.ext.age ./file.ext
 age -p -o ./file.ext.age ./file.ext
 ```
 
-### Decryption
+#### Decryption
 
 | Argument | Meaning |
 |---|---|
@@ -126,3 +135,6 @@ age -d -o ./file.ext ./file.ext.age
 ```
 
 The second example prompts for the passphrase when the input is passphrase-encrypted.
+
+
+</details>
